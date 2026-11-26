@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Offline — Muselet</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #FBF8F6;
+        color: #1E1719;
+        font-family: Georgia, serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #120F10;
+          color: #F6EFF0;
+        }
+        .card {
+          border-color: #2B2225;
+          background: #1A1517;
+        }
+        .muted {
+          color: #C6B7BA;
+        }
+        button {
+          background: #C88F98;
+          color: #120F10;
+        }
+      }
+      .card {
+        max-width: 440px;
+        width: 100%;
+        padding: 36px 28px;
+        border: 1px solid #E6D9D5;
+        border-radius: 16px;
+        background: #F4ECE9;
+        text-align: center;
+      }
+      svg {
+        display: block;
+        margin: 0 auto 14px;
+      }
+      h1 {
+        margin: 0 0 12px;
+        font-size: 28px;
+        font-weight: 500;
+      }
+      p {
+        margin: 0 0 24px;
+        line-height: 1.65;
+        font-size: 15px;
+      }
+      .muted {
+        color: #594A4E;
+      }
+      button {
+        border: 0;
+        border-radius: 10px;
+        padding: 12px 22px;
+        font-size: 14px;
+        font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+        font-weight: 600;
+        background: #945862;
+        color: #FBF8F6;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <svg width="36" height="36" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <path d="M 19 82 C 17 58, 20 32, 26 20 C 34 26, 44 40, 50 49 L 50 60 C 42 49, 35 36, 29 31 C 25 45, 25 66, 27 82 C 24 84, 20 84, 19 82 Z" fill="#B07D85"/>
+        <path d="M 50 49 C 56 40, 66 26, 74 20 C 80 32, 83 58, 81 82 C 80 84, 76 84, 73 82 C 75 66, 75 45, 71 31 C 65 36, 58 49, 50 60 Z" fill="#B07D85"/>
+      </svg>
+      <h1>You are offline</h1>
+      <p class="muted">
+        Your connection paused mid-chapter. Cached pages remain ready, and your studio will sync as soon as you reconnect.
+      </p>
+      <button type="button" onclick="window.location.reload()">Try Again</button>
+    </main>
+  </body>
+</html>

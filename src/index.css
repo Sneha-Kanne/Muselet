@@ -1,0 +1,236 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Rose Parchment Atelier — Light Mode */
+  --bg-primary: #FBF8F6;
+  --bg-secondary: #F4ECE9;
+  --bg-tertiary: #EAE0DC;
+  --text-primary: #1E1719;
+  --text-secondary: #594A4E;
+  --text-muted: #726166;
+  --accent-brand: #B07D85;
+  --accent-primary: #945862;
+  --accent-primary-hover: #7F4852;
+  --accent-rose: #B07D85;
+  --accent-mauve: #96819E;
+  --accent-sage: #76917E;
+  --accent-terracotta: #945862;
+  --border: #E6D9D5;
+  --border-strong: #D2C0BA;
+
+  --font-display: "Fraunces", "Cormorant Garamond", Georgia, serif;
+  --font-editorial: "Cormorant Garamond", Georgia, serif;
+  --font-literary: "Lora", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Malayalam", Georgia, serif;
+  --font-ui: "Plus Jakarta Sans", "Noto Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+.dark {
+  /* Velvet Noir & Burnished Rose — Dark Mode */
+  --bg-primary: #120F10;
+  --bg-secondary: #1A1517;
+  --bg-tertiary: #241D20;
+  --text-primary: #F6EFF0;
+  --text-secondary: #C6B7BA;
+  --text-muted: #97868A;
+  --accent-brand: #C88F98;
+  --accent-primary: #C88F98;
+  --accent-primary-hover: #D6A2AA;
+  --accent-rose: #C88F98;
+  --accent-mauve: #AA96B3;
+  --accent-sage: #8BA893;
+  --accent-terracotta: #C88F98;
+  --border: #2B2225;
+  --border-strong: #3E3135;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--bg-primary);
+  background-image: radial-gradient(
+    ellipse 85% 42% at 50% -8%,
+    color-mix(in srgb, var(--accent-brand) 9%, transparent),
+    transparent 70%
+  );
+  background-repeat: no-repeat;
+  color: var(--text-primary);
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: clip;
+  transition: background-color 280ms cubic-bezier(0.16, 1, 0.3, 1), color 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark body {
+  letter-spacing: 0.008em;
+  background-image: radial-gradient(
+    ellipse 85% 42% at 50% -8%,
+    color-mix(in srgb, var(--accent-brand) 12%, transparent),
+    transparent 70%
+  );
+}
+
+/* Editorial rose-tinted text selection */
+::selection {
+  background-color: color-mix(in srgb, var(--accent-brand) 28%, transparent);
+  color: var(--text-primary);
+}
+
+/* Typography utilities */
+.font-display {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 50;
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+}
+
+.font-literary {
+  font-family: var(--font-literary);
+}
+
+.font-ui {
+  font-family: var(--font-ui);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle paper grain overlay */
+.paper-grain {
+  position: relative;
+}
+
+.paper-grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+.dark .paper-grain::before {
+  opacity: 0.02;
+}
+
+/* Local surface paper grain for carousel / studio cards */
+.surface-paper {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='0.04'/%3E%3C/svg%3E");
+}
+
+/* Accessible focus outlines */
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* Prevent accidental text selection on UI chrome while preserving editor & reader manuscripts */
+button,
+nav,
+[role="tab"],
+[role="menubar"] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea,
+[contenteditable="true"],
+.select-text {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Custom thin themed scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--accent-brand);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Smooth editorial input focus transition + luminous rose ring glow */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([data-editor-bare="true"]),
+select:not([data-editor-bare="true"]),
+textarea:not([data-editor-bare="true"]) {
+  transition: border-color 180ms ease-out, box-shadow 180ms ease-out, background-color 180ms ease-out;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([data-editor-bare="true"]):focus,
+select:not([data-editor-bare="true"]):focus,
+textarea:not([data-editor-bare="true"]):focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-brand) 24%, transparent);
+}
+
+/* 150ms subtle route fade-in */
+@keyframes routeFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.route-fade-in {
+  animation: routeFadeIn 150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
