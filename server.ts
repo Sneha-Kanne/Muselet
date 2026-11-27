@@ -93,143 +93,143 @@ function handleAiRouteError(err: unknown, res: Response) {
   }
 }
 
-async function startServer() {
-  const app = express();
+const app = express();
 
-  app.use(express.json({ limit: '100kb' }));
+app.use(express.json({ limit: '100kb' }));
 
-  app.get('/api/ai-health', async (_req: Request, res: Response) => {
-    try {
-      const health = await checkGeminiHealth();
-      res.status(200).json({ ok: true, model: health.model });
-    } catch (err) {
-      console.error('[/api/ai-health]', err);
-      res.status(500).json({
-        ok: false,
-        error: extractErrorMessage(err),
+app.get('/api/ai-health', async (_req: Request, res: Response) => {
+  try {
+    const health = await checkGeminiHealth();
+    res.status(200).json({ ok: true, model: health.model });
+  } catch (err) {
+    console.error('[/api/ai-health]', err);
+    res.status(500).json({
+      ok: false,
+      error: extractErrorMessage(err),
+    });
+  }
+});
+
+app.post('/api/inspire', rateLimiter, async (req: Request, res: Response) => {
+  try {
+    const validation = InspireRequestSchema.safeParse(req.body);
+    if (!validation.success) {
+      res.status(400).json({
+        error:
+          validation.error.issues[0]?.message ||
+          'Invalid inspiration request payload.',
       });
+      return;
     }
-  });
 
-  app.post('/api/inspire', rateLimiter, async (req: Request, res: Response) => {
-    try {
-      const validation = InspireRequestSchema.safeParse(req.body);
-      if (!validation.success) {
-        res.status(400).json({
-          error:
-            validation.error.issues[0]?.message ||
-            'Invalid inspiration request payload.',
-        });
-        return;
-      }
+    const cacheKey = `inspire:${JSON.stringify(validation.data)}`;
+    const result = await getCachedOrCompute(cacheKey, () =>
+      generateInspiration(validation.data.seed, validation.data.category)
+    );
+    res.status(200).json(result);
+  } catch (err) {
+    handleAiRouteError(err, res);
+  }
+});
 
-      const cacheKey = `inspire:${JSON.stringify(validation.data)}`;
-      const result = await getCachedOrCompute(cacheKey, () =>
-        generateInspiration(validation.data.seed, validation.data.category)
-      );
-      res.status(200).json(result);
-    } catch (err) {
-      handleAiRouteError(err, res);
-    }
-  });
-
-  app.post('/api/analyze', rateLimiter, async (req: Request, res: Response) => {
-    try {
-      const validation = AnalyzeRequestSchema.safeParse(req.body);
-      if (!validation.success) {
-        res.status(400).json({
-          error:
-            validation.error.issues[0]?.message ||
-            'Please provide draft text to analyze.',
-        });
-        return;
-      }
-
-      const cacheKey = `analyze:${JSON.stringify(validation.data)}`;
-      const result = await getCachedOrCompute(cacheKey, () =>
-        analyzeWriting(
-          validation.data.content,
-          validation.data.title,
-          validation.data.content_type
-        )
-      );
-      res.status(200).json(result);
-    } catch (err) {
-      handleAiRouteError(err, res);
-    }
-  });
-
-  const handleMoodRequest = async (req: Request, res: Response) => {
-    try {
-      const validation = MoodCaptionsRequestSchema.safeParse(req.body);
-      if (!validation.success) {
-        res.status(400).json({
-          error:
-            validation.error.issues[0]?.message ||
-            'Please provide a tone to generate mood recommendations.',
-        });
-        return;
-      }
-
-      const cacheKey = `mood:${JSON.stringify(validation.data)}`;
-      const result = await getCachedOrCompute(cacheKey, () =>
-        generateMoodCaptions(validation.data)
-      );
-      res.status(200).json(result);
-    } catch (err) {
-      handleAiRouteError(err, res);
-    }
-  };
-
-  app.post('/api/mood', rateLimiter, handleMoodRequest);
-  app.post('/api/mood-captions', rateLimiter, handleMoodRequest);
-
-  app.post('/api/split-slides', rateLimiter, async (req: Request, res: Response) => {
-    try {
-      const validation = SplitSlidesRequestSchema.safeParse(req.body);
-      if (!validation.success) {
-        res.status(400).json({
-          error:
-            validation.error.issues[0]?.message ||
-            'Please provide valid manuscript text to split.',
-        });
-        return;
-      }
-
-      const cacheKey = `split:${JSON.stringify(validation.data)}`;
-      const result = await getCachedOrCompute(cacheKey, () =>
-        splitTextIntoSlides(validation.data)
-      );
-      res.status(200).json(result);
-    } catch (err) {
-      handleAiRouteError(err, res);
-    }
-  });
-
-  app.post('/api/log-view', async (req: Request, res: Response) => {
-    try {
-      const validation = LogViewSchema.safeParse(req.body);
-      if (!validation.success) {
-        res.status(400).json({ ok: false });
-        return;
-      }
-
-      const result = await recordPageView({
-        workId: validation.data.work_id,
-        viewerId: validation.data.viewer_id ?? null,
-        userAgent: (req.get('user-agent') ?? '').slice(0, 512) || null,
-        referrer:
-          (validation.data.referrer ?? req.get('referer') ?? '').slice(0, 1024) ||
-          null,
-        authHeader: req.get('authorization'),
+app.post('/api/analyze', rateLimiter, async (req: Request, res: Response) => {
+  try {
+    const validation = AnalyzeRequestSchema.safeParse(req.body);
+    if (!validation.success) {
+      res.status(400).json({
+        error:
+          validation.error.issues[0]?.message ||
+          'Please provide draft text to analyze.',
       });
-
-      res.status(200).json({ ok: result.ok });
-    } catch {
-      res.status(200).json({ ok: false });
+      return;
     }
-  });
 
+    const cacheKey = `analyze:${JSON.stringify(validation.data)}`;
+    const result = await getCachedOrCompute(cacheKey, () =>
+      analyzeWriting(
+        validation.data.content,
+        validation.data.title,
+        validation.data.content_type
+      )
+    );
+    res.status(200).json(result);
+  } catch (err) {
+    handleAiRouteError(err, res);
+  }
+});
+
+const handleMoodRequest = async (req: Request, res: Response) => {
+  try {
+    const validation = MoodCaptionsRequestSchema.safeParse(req.body);
+    if (!validation.success) {
+      res.status(400).json({
+        error:
+          validation.error.issues[0]?.message ||
+          'Please provide a tone to generate mood recommendations.',
+      });
+      return;
+    }
+
+    const cacheKey = `mood:${JSON.stringify(validation.data)}`;
+    const result = await getCachedOrCompute(cacheKey, () =>
+      generateMoodCaptions(validation.data)
+    );
+    res.status(200).json(result);
+  } catch (err) {
+    handleAiRouteError(err, res);
+  }
+};
+
+app.post('/api/mood', rateLimiter, handleMoodRequest);
+app.post('/api/mood-captions', rateLimiter, handleMoodRequest);
+
+app.post('/api/split-slides', rateLimiter, async (req: Request, res: Response) => {
+  try {
+    const validation = SplitSlidesRequestSchema.safeParse(req.body);
+    if (!validation.success) {
+      res.status(400).json({
+        error:
+          validation.error.issues[0]?.message ||
+          'Please provide valid manuscript text to split.',
+      });
+      return;
+    }
+
+    const cacheKey = `split:${JSON.stringify(validation.data)}`;
+    const result = await getCachedOrCompute(cacheKey, () =>
+      splitTextIntoSlides(validation.data)
+    );
+    res.status(200).json(result);
+  } catch (err) {
+    handleAiRouteError(err, res);
+  }
+});
+
+app.post('/api/log-view', async (req: Request, res: Response) => {
+  try {
+    const validation = LogViewSchema.safeParse(req.body);
+    if (!validation.success) {
+      res.status(400).json({ ok: false });
+      return;
+    }
+
+    const result = await recordPageView({
+      workId: validation.data.work_id,
+      viewerId: validation.data.viewer_id ?? null,
+      userAgent: (req.get('user-agent') ?? '').slice(0, 512) || null,
+      referrer:
+        (validation.data.referrer ?? req.get('referer') ?? '').slice(0, 1024) ||
+        null,
+      authHeader: req.get('authorization'),
+    });
+
+    res.status(200).json({ ok: result.ok });
+  } catch {
+    res.status(200).json({ ok: false });
+  }
+});
+
+async function startLocalServer() {
   const isProd = process.env.NODE_ENV === 'production';
 
   if (!isProd) {
@@ -261,4 +261,8 @@ async function startServer() {
   });
 }
 
-void startServer();
+if (!process.env.VERCEL) {
+  void startLocalServer();
+}
+
+export default app;
