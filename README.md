@@ -570,12 +570,6 @@ The application also includes reusable interface components, animated transition
 
 ---
 
-## Repository
-
-**GitHub:** [https://github.com/Sneha-Kanne/Muselet](https://github.com/Sneha-Kanne/Muselet)
-
----
-
 <p align="center">
   <strong>Muselet</strong>
   <br />
