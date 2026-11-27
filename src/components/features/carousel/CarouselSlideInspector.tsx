@@ -1,16 +1,24 @@
 import React, { useRef, useState } from 'react';
 import {
   AlignCenter,
+  AlignCenterHorizontal,
+  AlignCenterVertical,
+  AlignEndHorizontal,
+  AlignEndVertical,
   AlignJustify,
   AlignLeft,
   AlignRight,
+  AlignStartHorizontal,
+  AlignStartVertical,
   ArrowDownToLine,
   ArrowUpToLine,
   Bold,
   Copy,
+  Image as ImageIcon,
   ImagePlus,
   Italic,
   Layers,
+  Shapes,
   Sliders,
   Trash2,
   Type,
@@ -65,12 +73,15 @@ export function CarouselSlideInspector({
     updateSettings,
     updateSlide,
     toggleSlideRole,
+    setSelectedElementId,
     updateElementInSlide,
     duplicateElementInSlide,
     removeElementFromSlide,
     bringElementToFront,
     sendElementToBack,
   } = useCarouselStore();
+
+  const dimConfig = DIMENSION_CONFIGS[settings.dimension];
 
   const [showColorPicker, setShowColorPicker] = useState(false);
   const replaceImgRef = useRef<HTMLInputElement | null>(null);
@@ -309,9 +320,71 @@ export function CarouselSlideInspector({
               </label>
             </section>
 
-            <p className="text-[11px] text-[var(--text-muted)] leading-relaxed pt-1">
-              Click any text, photo, or graphic on the canvas to drag, resize handles, or edit styling.
-            </p>
+            {/* Slide Layers List */}
+            <section className="space-y-2 pt-3 border-t border-[var(--border)]">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
+                  Layers ({(slide.elements ?? []).length})
+                </span>
+                <span className="text-[10px] text-[var(--text-muted)]">
+                  Top → Bottom
+                </span>
+              </div>
+              {(slide.elements ?? []).length === 0 ? (
+                <p className="text-[11px] text-[var(--text-muted)] leading-relaxed py-2">
+                  No elements on this slide yet. Add text, photos, or graphics from the left panel.
+                </p>
+              ) : (
+                <div className="space-y-1 max-h-56 overflow-y-auto pr-0.5">
+                  {[...(slide.elements ?? [])]
+                    .sort((a, b) => (b.styles?.zIndex ?? 1) - (a.styles?.zIndex ?? 1))
+                    .map((el) => {
+                      const LayerIcon =
+                        el.type === 'text'
+                          ? Type
+                          : el.type === 'image'
+                            ? ImageIcon
+                            : Shapes;
+                      const label =
+                        el.type === 'text'
+                          ? el.content?.trim() || 'Empty text'
+                          : el.type === 'image'
+                            ? 'Photo layer'
+                            : el.graphicId?.replace(/-/g, ' ') || 'Graphic';
+                      return (
+                        <div
+                          key={el.id}
+                          className="group flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)]/25 hover:bg-[var(--bg-secondary)] hover:border-[var(--accent-brand)]/40 transition-colors"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setSelectedElementId(el.id)}
+                            className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
+                          >
+                            <LayerIcon className="w-3.5 h-3.5 text-[var(--accent-primary)] shrink-0" />
+                            <span className="text-xs text-[var(--text-primary)] truncate">
+                              {label}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onRequestDeleteElement
+                                ? onRequestDeleteElement(el.id)
+                                : removeElementFromSlide(activeSlideIndex, el.id)
+                            }
+                            aria-label="Delete layer"
+                            title="Delete layer"
+                            className="p-1 rounded text-[var(--text-muted)] hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer shrink-0"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                </div>
+              )}
+            </section>
           </>
         )}
 
@@ -739,6 +812,115 @@ export function CarouselSlideInspector({
                   )}
                 </section>
               )}
+
+              {/* Align to Page (Canva-style 6-way alignment) */}
+              <section className="space-y-2 pt-2 border-t border-[var(--border)]">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)] block">
+                  Align to Page
+                </span>
+                <div className="grid grid-cols-6 gap-1">
+                  {[
+                    {
+                      label: 'Align Left',
+                      icon: AlignStartVertical,
+                      onClick: () =>
+                        updateElementInSlide(activeSlideIndex, selectedElement.id, {
+                          x: 64,
+                        }),
+                    },
+                    {
+                      label: 'Center Horizontally',
+                      icon: AlignCenterVertical,
+                      onClick: () =>
+                        updateElementInSlide(activeSlideIndex, selectedElement.id, {
+                          x: Math.round((dimConfig.width - selectedElement.width) / 2),
+                        }),
+                    },
+                    {
+                      label: 'Align Right',
+                      icon: AlignEndVertical,
+                      onClick: () =>
+                        updateElementInSlide(activeSlideIndex, selectedElement.id, {
+                          x: Math.round(dimConfig.width - selectedElement.width - 64),
+                        }),
+                    },
+                    {
+                      label: 'Align Top',
+                      icon: AlignStartHorizontal,
+                      onClick: () =>
+                        updateElementInSlide(activeSlideIndex, selectedElement.id, {
+                          y: 64,
+                        }),
+                    },
+                    {
+                      label: 'Center Vertically',
+                      icon: AlignCenterHorizontal,
+                      onClick: () =>
+                        updateElementInSlide(activeSlideIndex, selectedElement.id, {
+                          y: Math.round((dimConfig.height - selectedElement.height) / 2),
+                        }),
+                    },
+                    {
+                      label: 'Align Bottom',
+                      icon: AlignEndHorizontal,
+                      onClick: () =>
+                        updateElementInSlide(activeSlideIndex, selectedElement.id, {
+                          y: Math.round(dimConfig.height - selectedElement.height - 64),
+                        }),
+                    },
+                  ].map(({ label, icon: AlignIcon, onClick }) => (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={onClick}
+                      title={label}
+                      aria-label={label}
+                      className="py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--bg-secondary)] hover:border-[var(--accent-brand)]/50 text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <AlignIcon className="w-3.5 h-3.5" />
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              {/* Position & Size (X, Y, W, H) */}
+              <section className="space-y-2 pt-2 border-t border-[var(--border)]">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)] block">
+                  Position &amp; Size (px)
+                </span>
+                <div className="grid grid-cols-2 gap-2">
+                  {(
+                    [
+                      { key: 'x', label: 'X', value: Math.round(selectedElement.x), min: -500 },
+                      { key: 'y', label: 'Y', value: Math.round(selectedElement.y), min: -500 },
+                      { key: 'width', label: 'W', value: Math.round(selectedElement.width), min: 50 },
+                      { key: 'height', label: 'H', value: Math.round(selectedElement.height), min: 36 },
+                    ] as const
+                  ).map((field) => (
+                    <label
+                      key={field.key}
+                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)]/30 text-xs"
+                    >
+                      <span className="font-mono text-[10px] text-[var(--text-muted)] w-3">
+                        {field.label}
+                      </span>
+                      <input
+                        type="number"
+                        min={field.min}
+                        value={field.value}
+                        onChange={(e) => {
+                          const num = Number(e.target.value);
+                          if (Number.isNaN(num)) return;
+                          updateElementInSlide(activeSlideIndex, selectedElement.id, {
+                            [field.key]: Math.max(field.min, Math.round(num)),
+                          });
+                        }}
+                        className="w-full bg-transparent text-xs font-mono text-[var(--text-primary)] focus:outline-none tabular-nums"
+                      />
+                    </label>
+                  ))}
+                </div>
+              </section>
 
               {/* Z-Index Layering Controls */}
               <section className="space-y-2 pt-2 border-t border-[var(--border)]">

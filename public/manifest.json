@@ -6,8 +6,33 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "theme_color": "#FBF8F6",
   "background_color": "#FBF8F6",
+  "categories": ["productivity", "lifestyle", "education"],
+  "shortcuts": [
+    {
+      "name": "Writing Studio",
+      "short_name": "Write",
+      "description": "Open a new draft in the writing studio",
+      "url": "/studio/writing",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Inspiration Studio",
+      "short_name": "Inspire",
+      "description": "Generate AI writing inspiration",
+      "url": "/studio/inspiration",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Dashboard",
+      "short_name": "Home",
+      "description": "Open your creative desk",
+      "url": "/dashboard",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    }
+  ],
   "icons": [
     {
       "src": "/pwa-192x192.png",

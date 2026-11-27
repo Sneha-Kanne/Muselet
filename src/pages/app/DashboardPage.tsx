@@ -2,10 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
+  BarChart3,
   BookOpen,
   Feather,
   Layout,
   Lightbulb,
+  Music,
   PenTool,
   RefreshCw,
 } from 'lucide-react';
@@ -169,9 +171,12 @@ export function DashboardPage({ onNotify }: DashboardPageProps) {
       {/* Welcome & Rotating Writing Prompt */}
       <section className="pb-10 border-b border-[var(--border)] flex flex-col lg:flex-row lg:items-end justify-between gap-8">
         <div className="space-y-3 max-w-2xl">
-          <p className="text-xs text-[var(--text-muted)]">
-            @{profile?.username || 'writer'} · {profile?.tagline || 'Creative Desk'}
-          </p>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="badge badge-brand">Studio</span>
+            <p className="text-xs text-[var(--text-muted)]">
+              @{profile?.username || 'writer'} · {profile?.tagline || 'Creative Desk'}
+            </p>
+          </div>
           <h2 className="font-display text-3xl md:text-4xl tracking-tight text-[var(--text-primary)] text-balance">
             {greeting}, {displayName}.
           </h2>
@@ -312,6 +317,36 @@ export function DashboardPage({ onNotify }: DashboardPageProps) {
             ))}
           </div>
         )}
+      </section>
+
+      {/* Studio Quick Links */}
+      <section className="space-y-5">
+        <h3 className="font-display text-2xl text-[var(--text-primary)]">
+          Your Studios
+        </h3>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {[
+            { to: '/studio/inspiration', icon: Lightbulb, label: 'Inspiration', desc: 'AI seeds & prompts' },
+            { to: '/studio/analysis', icon: BarChart3, label: 'Analysis', desc: 'Writing insights' },
+            { to: '/studio/carousel', icon: Layout, label: 'Carousel', desc: '1080×1350 designs' },
+            { to: '/studio/mood', icon: Music, label: 'Mood & Music', desc: 'Ambient curation' },
+          ].map(({ to, icon: Icon, label, desc }) => (
+            <Link
+              key={to}
+              to={to}
+              className="group flex flex-col gap-3 p-4 rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)]/35 hover:bg-[var(--bg-secondary)] hover:border-[var(--accent-brand)]/40 transition-all shadow-2xs"
+            >
+              <Icon
+                className="w-5 h-5 text-[var(--accent-primary)] group-hover:scale-110 transition-transform"
+                strokeWidth={1.75}
+              />
+              <div>
+                <p className="text-sm font-medium text-[var(--text-primary)]">{label}</p>
+                <p className="text-xs text-[var(--text-muted)]">{desc}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
       </section>
 
       {/* Carousels & Published Works Empty/Live Summaries */}

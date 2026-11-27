@@ -154,45 +154,27 @@ export function AnalyticsPage({ onNotify }: AnalyticsPageProps) {
         <>
           {/* Top 4 KPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="border border-[var(--border)] bg-[var(--bg-secondary)]/35 rounded-xl p-6 space-y-2 shadow-sm">
-              <div className="flex items-center justify-between text-[var(--text-muted)]">
-                <span className="text-xs font-mono uppercase tracking-wider">Total Page Views</span>
-                <Eye className="w-4 h-4 text-[var(--accent-terracotta)]" />
+            {[
+              { label: 'Total Page Views', value: totalViews, icon: Eye, color: 'text-[var(--accent-terracotta)]', bg: 'bg-[var(--accent-terracotta)]/8' },
+              { label: 'Unique Readers', value: uniqueReaders, icon: Users, color: 'text-[var(--accent-mauve)]', bg: 'bg-[var(--accent-mauve)]/8' },
+              { label: 'Line Highlights', value: totalHighlights, icon: Highlighter, color: 'text-[var(--accent-sage)]', bg: 'bg-[var(--accent-sage)]/8' },
+              { label: 'Quote Cards', value: quoteCardsCount, icon: Quote, color: 'text-[var(--accent-rose)]', bg: 'bg-[var(--accent-rose)]/8' },
+            ].map(({ label, value, icon: Icon, color, bg }) => (
+              <div key={label} className="border border-[var(--border)] bg-[var(--bg-secondary)]/35 rounded-xl p-5 space-y-3 shadow-sm transition-all hover:shadow-md hover:border-[var(--border-strong)]">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)]">{label}</span>
+                  <div className={`w-7 h-7 rounded-lg ${bg} flex items-center justify-center`}>
+                    <Icon className={`w-3.5 h-3.5 ${color}`} strokeWidth={1.75} />
+                  </div>
+                </div>
+                <p className="font-display text-4xl tabular-nums text-[var(--text-primary)] leading-none">
+                  {value.toLocaleString()}
+                </p>
+                <p className="text-xs text-[var(--text-muted)]">
+                  {value === 0 ? 'No data yet' : value === 1 ? '1 event recorded' : `${value.toLocaleString()} events recorded`}
+                </p>
               </div>
-              <p className="font-display text-4xl tabular-nums text-[var(--text-primary)]">
-                {totalViews}
-              </p>
-            </div>
-
-            <div className="border border-[var(--border)] bg-[var(--bg-secondary)]/35 rounded-xl p-6 space-y-2 shadow-sm">
-              <div className="flex items-center justify-between text-[var(--text-muted)]">
-                <span className="text-xs font-mono uppercase tracking-wider">Unique Readers</span>
-                <Users className="w-4 h-4 text-[var(--accent-terracotta)]" />
-              </div>
-              <p className="font-display text-4xl tabular-nums text-[var(--text-primary)]">
-                {uniqueReaders}
-              </p>
-            </div>
-
-            <div className="border border-[var(--border)] bg-[var(--bg-secondary)]/35 rounded-xl p-6 space-y-2 shadow-sm">
-              <div className="flex items-center justify-between text-[var(--text-muted)]">
-                <span className="text-xs font-mono uppercase tracking-wider">Line Highlights</span>
-                <Highlighter className="w-4 h-4 text-[var(--accent-terracotta)]" />
-              </div>
-              <p className="font-display text-4xl tabular-nums text-[var(--text-primary)]">
-                {totalHighlights}
-              </p>
-            </div>
-
-            <div className="border border-[var(--border)] bg-[var(--bg-secondary)]/35 rounded-xl p-6 space-y-2 shadow-sm">
-              <div className="flex items-center justify-between text-[var(--text-muted)]">
-                <span className="text-xs font-mono uppercase tracking-wider">Quote Cards</span>
-                <Quote className="w-4 h-4 text-[var(--accent-terracotta)]" />
-              </div>
-              <p className="font-display text-4xl tabular-nums text-[var(--text-primary)]">
-                {quoteCardsCount}
-              </p>
-            </div>
+            ))}
           </div>
 
           {/* Two-Column Grid: Top Works & Most Highlighted Lines */}

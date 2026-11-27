@@ -33,11 +33,13 @@ export function AuthLayout({
       <main className="mx-auto w-full max-w-[440px] py-6 sm:py-10">
         <div className="border border-[var(--border)] bg-[var(--bg-secondary)]/55 rounded-xl p-6 sm:p-8 md:p-10 space-y-8 shadow-sm">
           <div className="text-center space-y-2 pb-6 border-b border-[var(--border)]">
-            <AppIcon size={40} className="mx-auto mb-2" />
-            <h1 className="font-display text-3xl tracking-tight text-[var(--text-primary)]">
-              Welcome to Muselet
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[var(--accent-brand)]/10 border border-[var(--accent-brand)]/20 mx-auto mb-3">
+              <AppIcon size={28} className="mx-auto" />
+            </div>
+            <h1 className="font-display text-2xl tracking-tight text-[var(--text-primary)]">
+              Muselet
             </h1>
-            <p className="font-editorial italic text-lg text-[var(--text-secondary)]">
+            <p className="font-editorial italic text-base text-[var(--text-secondary)]">
               An endless canvas of imagination.
             </p>
           </div>

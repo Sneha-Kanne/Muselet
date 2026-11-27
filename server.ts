@@ -257,7 +257,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.info(`Muselet server listening on http://0.0.0.0:${PORT}`);
+    console.info(`Muselet server listening on http://localhost:${PORT}`);
   });
 }
 

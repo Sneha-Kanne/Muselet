@@ -48,6 +48,45 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/settings', label: 'Settings', shortLabel: 'Settings', icon: Settings },
 ];
 
+interface NavGroup {
+  label: string;
+  items: NavItem[];
+}
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    label: 'Workspace',
+    items: [
+      { to: '/dashboard', label: 'Home / Dashboard', shortLabel: 'Home', icon: Home },
+    ],
+  },
+  {
+    label: 'Studios',
+    items: [
+      { to: '/studio/inspiration', label: 'Inspiration Studio', shortLabel: 'Inspire', icon: Lightbulb },
+      { to: '/studio/writing', label: 'Writing Studio', shortLabel: 'Write', icon: PenTool },
+      { to: '/studio/analysis', label: 'Writing Analysis', shortLabel: 'Analysis', icon: BarChart3 },
+      { to: '/studio/carousel', label: 'Carousel Studio', shortLabel: 'Carousel', icon: Layout },
+      { to: '/studio/mood', label: 'Mood & Music', shortLabel: 'Mood', icon: Music },
+    ],
+  },
+  {
+    label: 'Publish & Read',
+    items: [
+      { to: '/templates', label: 'Template Gallery', shortLabel: 'Templates', icon: Palette },
+      { to: '/reading', label: 'Reading Pages', shortLabel: 'Reading', icon: BookOpen },
+      { to: '/space', label: "Writer's Space", shortLabel: 'Space', icon: User },
+    ],
+  },
+  {
+    label: 'Insights',
+    items: [
+      { to: '/analytics', label: 'Creator Analytics', shortLabel: 'Analytics', icon: TrendingUp },
+      { to: '/settings', label: 'Settings', shortLabel: 'Settings', icon: Settings },
+    ],
+  },
+];
+
 function getRouteTitle(pathname: string): string {
   if (pathname === '/dashboard') return 'Home Dashboard';
   if (pathname === '/onboarding') return 'Profile Onboarding';
@@ -174,43 +213,73 @@ export function AppShell({
             </button>
           </div>
 
-          {/* 11 Navigation Links */}
-          <nav className="flex-1 overflow-y-auto py-4 px-2.5 space-y-1">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  title={item.label}
-                  aria-label={item.label}
-                  className={({ isActive }) =>
-                    cn(
-                      'flex items-center gap-3 py-2.5 text-sm rounded-lg transition-all duration-150 whitespace-nowrap',
-                      sidebarCollapsed ? 'justify-center px-2' : 'justify-start px-3.5',
-                      isActive
-                        ? 'bg-[var(--accent-brand)]/14 text-[var(--text-primary)] font-medium ring-1 ring-[var(--accent-brand)]/30 shadow-2xs'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-primary)]/70'
-                    )
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      <Icon
-                        className={cn(
-                          'w-4 h-4 shrink-0 transition-colors',
-                          isActive ? 'text-[var(--accent-primary)]' : ''
+          {/* Grouped Navigation */}
+          <nav className="flex-1 overflow-y-auto py-3 px-2.5 space-y-0.5" aria-label="Workspace navigation">
+            {sidebarCollapsed ? (
+              // Collapsed: flat icon-only list
+              NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    title={item.label}
+                    aria-label={item.label}
+                    className={({ isActive }) =>
+                      cn(
+                        'flex items-center justify-center py-2.5 px-2 rounded-lg transition-all duration-150',
+                        isActive
+                          ? 'bg-[var(--accent-brand)]/14 text-[var(--accent-primary)] ring-1 ring-[var(--accent-brand)]/30 shadow-2xs'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-primary)]/70'
+                      )
+                    }
+                  >
+                    <Icon className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                  </NavLink>
+                );
+              })
+            ) : (
+              // Expanded: grouped sections
+              NAV_GROUPS.map((group) => (
+                <div key={group.label} className="mb-3">
+                  <p className="px-3.5 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)] select-none">
+                    {group.label}
+                  </p>
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <NavLink
+                        key={item.to}
+                        to={item.to}
+                        title={item.label}
+                        aria-label={item.label}
+                        className={({ isActive }) =>
+                          cn(
+                            'flex items-center gap-3 px-3.5 py-2 text-sm rounded-lg transition-all duration-150 whitespace-nowrap w-full',
+                            isActive
+                              ? 'bg-[var(--accent-brand)]/14 text-[var(--text-primary)] font-medium ring-1 ring-[var(--accent-brand)]/30 shadow-2xs'
+                              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-primary)]/70'
+                          )
+                        }
+                      >
+                        {({ isActive }) => (
+                          <>
+                            <Icon
+                              className={cn(
+                                'w-4 h-4 shrink-0 transition-colors',
+                                isActive ? 'text-[var(--accent-primary)]' : ''
+                              )}
+                              strokeWidth={1.75}
+                            />
+                            <span className="truncate">{item.label}</span>
+                          </>
                         )}
-                        strokeWidth={1.75}
-                      />
-                      {!sidebarCollapsed ? (
-                        <span className="truncate">{item.label}</span>
-                      ) : null}
-                    </>
-                  )}
-                </NavLink>
-              );
-            })}
+                      </NavLink>
+                    );
+                  })}
+                </div>
+              ))
+            )}
           </nav>
         </div>
 
@@ -362,7 +431,7 @@ export function AppShell({
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col pb-16 md:pb-0">
-        <header className="sticky top-0 z-20 h-16 border-b border-[var(--border)] bg-[var(--bg-primary)]/95 backdrop-blur-sm px-5 md:px-10 flex items-center justify-between gap-6">
+        <header className="sticky top-0 z-20 h-14 border-b border-[var(--border)] bg-[var(--bg-primary)]/95 backdrop-blur-sm px-4 md:px-8 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -372,23 +441,25 @@ export function AppShell({
             >
               <Menu className="w-5 h-5" />
             </button>
-            <h1 className="font-display text-xl md:text-2xl tracking-tight text-[var(--text-primary)] truncate">
-              {pageTitle}
-            </h1>
+            <div className="flex items-center gap-2 min-w-0">
+              <h1 className="font-display text-lg md:text-xl tracking-tight text-[var(--text-primary)] truncate">
+                {pageTitle}
+              </h1>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {onOpenCommandPalette ? (
               <button
                 type="button"
                 onClick={onOpenCommandPalette}
                 title="Open Command Palette (Cmd/Ctrl + K)"
                 aria-label="Open Command Palette"
-                className="min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-2 px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--bg-secondary)]/55 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
+                className="min-h-[36px] inline-flex items-center gap-2 px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--bg-secondary)]/55 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
               >
                 <Command className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Search</span>
-                <kbd className="hidden md:inline-block px-1 py-0.5 text-[10px] font-mono rounded border border-[var(--border)] bg-[var(--bg-primary)] text-[var(--text-muted)]">
+                <kbd className="hidden md:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded border border-[var(--border)] bg-[var(--bg-primary)] text-[var(--text-muted)]">
                   ⌘K
                 </kbd>
               </button>
@@ -406,48 +477,64 @@ export function AppShell({
               </button>
             ) : null}
 
-            <ThemeToggle isDark={isDark} onToggle={onToggleTheme} />
+            {/* Icon-only theme toggle in header */}
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={isDark ? 'Rose Parchment (light)' : 'Velvet Noir (dark)'}
+              className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-md border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
+            >
+              {isDark ? (
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              ) : (
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              )}
+            </button>
           </div>
         </header>
 
-        <main className="flex-1 px-5 py-8 md:px-10 md:py-10">
+        <main className="flex-1 px-4 py-6 md:px-8 md:py-8">
           <div key={location.pathname} className="mx-auto max-w-[1160px] route-fade-in">
             <Outlet />
           </div>
         </main>
       </div>
 
-      {/* Mobile Compact Bottom Navigation (<= 15% height) */}
+      {/* Mobile Compact Bottom Navigation */}
       <nav
         aria-label="Mobile quick navigation"
-        className="fixed bottom-0 inset-x-0 z-30 md:hidden h-14 border-t border-[var(--border)] bg-[var(--bg-primary)]/95 backdrop-blur-sm grid grid-cols-5"
+        className="fixed bottom-0 inset-x-0 z-30 md:hidden h-14 border-t border-[var(--border)] bg-[var(--bg-primary)]/97 backdrop-blur-md grid grid-cols-5"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
-        {NAV_ITEMS.slice(0, 4).map((item) => {
-          const Icon = item.icon;
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                cn(
-                  'flex flex-col items-center justify-center gap-0.5 text-[11px] transition-colors',
-                  isActive
-                    ? 'text-[var(--accent-primary)] font-semibold'
-                    : 'text-[var(--text-muted)]'
-                )
-              }
-            >
-              <Icon className="w-4 h-4" strokeWidth={1.75} />
-              <span>{item.shortLabel}</span>
-            </NavLink>
-          );
-        })}
+        {[
+          { to: '/dashboard', icon: Home, label: 'Home' },
+          { to: '/studio/writing', icon: PenTool, label: 'Write' },
+          { to: '/studio/inspiration', icon: Lightbulb, label: 'Inspire' },
+          { to: '/studio/carousel', icon: Layout, label: 'Design' },
+        ].map(({ to, icon: Icon, label }) => (
+          <NavLink
+            key={to}
+            to={to}
+            className={({ isActive }) =>
+              cn(
+                'flex flex-col items-center justify-center gap-0.5 text-[11px] transition-colors',
+                isActive
+                  ? 'text-[var(--accent-primary)] font-semibold'
+                  : 'text-[var(--text-muted)]'
+              )
+            }
+          >
+            <Icon className="w-[18px] h-[18px]" strokeWidth={1.75} />
+            <span>{label}</span>
+          </NavLink>
+        ))}
         <button
           type="button"
           onClick={() => setMobileMenuOpen(true)}
           className="flex flex-col items-center justify-center gap-0.5 text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
         >
-          <Menu className="w-4 h-4" strokeWidth={1.75} />
+          <Menu className="w-[18px] h-[18px]" strokeWidth={1.75} />
           <span>More</span>
         </button>
       </nav>

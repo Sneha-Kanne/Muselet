@@ -10,6 +10,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { Button } from '@/src/components/ui/Button';
 import { EditorialImage } from '@/src/components/ui/EditorialImage';
 import {
@@ -147,7 +148,13 @@ export function StudioPreviewsSection({ onNotify }: StudioPreviewsSectionProps) 
   return (
     <div id="studios" className="bg-[var(--bg-primary)]">
       {/* 03. INSPIRATION STUDIO PREVIEW */}
-      <section className="border-b border-[var(--border)]">
+      <motion.section
+        className="border-b border-[var(--border)]"
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: '-80px' }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+      >
         <div className="mx-auto max-w-[1200px] px-6 py-20 md:px-10 md:py-24">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10">
             <div className="space-y-3 max-w-2xl">
@@ -251,10 +258,16 @@ export function StudioPreviewsSection({ onNotify }: StudioPreviewsSectionProps) 
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* 04. WRITING STUDIO PREVIEW */}
-      <section className="border-b border-[var(--border)] bg-[var(--bg-secondary)]/45">
+      <motion.section
+        className="border-b border-[var(--border)] bg-[var(--bg-secondary)]/45"
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: '-80px' }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+      >
         <div className="mx-auto max-w-[1200px] px-6 py-20 md:px-10 md:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             <div className="lg:col-span-4 space-y-5">
@@ -363,10 +376,16 @@ export function StudioPreviewsSection({ onNotify }: StudioPreviewsSectionProps) 
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* 05. CAROUSEL DESIGN STUDIO PREVIEW (CORE FEATURE) */}
-      <section className="border-b border-[var(--border)] bg-[var(--bg-primary)]">
+      <motion.section
+        className="border-b border-[var(--border)] bg-[var(--bg-primary)]"
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: '-80px' }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+      >
         <div className="mx-auto max-w-[1200px] px-6 py-20 md:px-10 md:py-24">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-[var(--border)]">
             <div className="space-y-3 max-w-2xl">
@@ -635,10 +654,16 @@ export function StudioPreviewsSection({ onNotify }: StudioPreviewsSectionProps) 
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* 06. MOOD & MUSIC STUDIO PREVIEW */}
-      <section className="border-b border-[var(--border)] bg-[var(--bg-secondary)]/55">
+      <motion.section
+        className="border-b border-[var(--border)] bg-[var(--bg-secondary)]/55"
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: '-80px' }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+      >
         <div className="mx-auto max-w-[1200px] px-6 py-20 md:px-10 md:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             <div className="lg:col-span-5 space-y-5">
@@ -739,7 +764,7 @@ export function StudioPreviewsSection({ onNotify }: StudioPreviewsSectionProps) 
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
     </div>
   );
 }

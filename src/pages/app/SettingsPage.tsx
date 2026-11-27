@@ -235,6 +235,48 @@ export function SettingsPage({
           </Button>
         </form>
       </section>
+
+      {/* Account Info */}
+      <section className="border border-[var(--border)] bg-[var(--bg-secondary)]/50 rounded-xl p-6 md:p-8 shadow-2xs space-y-4">
+        <div className="space-y-1 pb-4 border-b border-[var(--border)]">
+          <h2 className="font-display text-xl text-[var(--text-primary)]">
+            Account
+          </h2>
+          <p className="text-xs text-[var(--text-muted)]">
+            Your Muselet account details
+          </p>
+        </div>
+
+        <dl className="space-y-3 text-sm">
+          <div className="flex items-center justify-between gap-4">
+            <dt className="text-xs text-[var(--text-secondary)] shrink-0">Username</dt>
+            <dd className="font-mono text-xs text-[var(--text-primary)] bg-[var(--bg-primary)] border border-[var(--border)] px-2.5 py-1 rounded-sm">
+              @{profile?.username || '—'}
+            </dd>
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <dt className="text-xs text-[var(--text-secondary)] shrink-0">Email</dt>
+            <dd className="text-xs text-[var(--text-primary)] font-mono truncate">
+              {user?.email || '—'}
+            </dd>
+          </div>
+          {profile?.username && (
+            <div className="flex items-center justify-between gap-4">
+              <dt className="text-xs text-[var(--text-secondary)] shrink-0">Public profile</dt>
+              <dd>
+                <a
+                  href={`/${profile.username}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs text-[var(--accent-primary)] hover:underline underline-offset-4"
+                >
+                  {typeof window !== 'undefined' ? `${window.location.host}/` : '/'}{profile.username}
+                </a>
+              </dd>
+            </div>
+          )}
+        </dl>
+      </section>
     </div>
   );
 }

@@ -471,13 +471,26 @@ export function EditorCanvasPane({
         </div>
       </div>
 
-      {/* Bottom Right Live Counters */}
-      <div className="w-full max-w-[65ch] mx-auto pt-6 border-t border-[var(--border)]/60 flex items-center justify-end gap-4 text-xs text-[var(--text-muted)] tabular-nums">
-        <span>{metrics.words} words</span>
-        <span aria-hidden="true">·</span>
-        <span>{metrics.chars} characters</span>
-        <span aria-hidden="true">·</span>
-        <span>{metrics.minutes} min read</span>
+      {/* Bottom: Live Counters + Keyboard Shortcut Hints */}
+      <div className="w-full max-w-[65ch] mx-auto pt-6 border-t border-[var(--border)]/60 flex flex-col gap-3">
+        <div className="flex items-center justify-end gap-4 text-xs text-[var(--text-muted)] tabular-nums">
+          <span>{metrics.words} words</span>
+          <span aria-hidden="true">·</span>
+          <span>{metrics.chars} characters</span>
+          <span aria-hidden="true">·</span>
+          <span>{metrics.minutes} min read</span>
+        </div>
+        {!isFocusMode && (
+          <div className="flex items-center justify-center gap-3 pb-1 text-[10px] text-[var(--text-muted)]/60 font-mono">
+            <span><kbd className="opacity-70">Ctrl+S</kbd> save</span>
+            <span aria-hidden="true">·</span>
+            <span><kbd className="opacity-70">Ctrl+Shift+F</kbd> focus mode</span>
+            <span aria-hidden="true">·</span>
+            <span><kbd className="opacity-70">Ctrl+E</kbd> export</span>
+            <span aria-hidden="true">·</span>
+            <span><kbd className="opacity-70">Tab</kbd> indent</span>
+          </div>
+        )}
       </div>
     </div>
   );

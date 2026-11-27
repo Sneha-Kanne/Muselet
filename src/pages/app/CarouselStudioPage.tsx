@@ -2,11 +2,16 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { Root } from 'react-dom/client';
 import { useParams } from 'react-router-dom';
 import {
+  AlignCenterHorizontal,
+  AlignCenterVertical,
   Archive,
+  ArrowDownToLine,
   ArrowLeft,
   ArrowRight,
+  ArrowUpToLine,
   BookmarkPlus,
   ChevronDown,
+  Copy,
   Download,
   Eye,
   FileText,
@@ -19,6 +24,7 @@ import {
   Settings,
   Shield,
   Sliders,
+  Trash2,
   Undo2,
   Upload,
   Wand2,
@@ -89,7 +95,10 @@ export function CarouselStudioPage({
     duplicateSlide,
     addElementToSlide,
     updateElementInSlide,
+    duplicateElementInSlide,
     removeElementFromSlide,
+    bringElementToFront,
+    sendElementToBack,
   } = useCarouselStore();
 
   const [editingElementId, setEditingElementId] = useState<string | null>(null);
@@ -304,6 +313,23 @@ export function CarouselStudioPage({
 
       if (isTyping) return;
 
+      const currentSlide = slides[activeSlideIndex];
+      const activeEl = selectedElementId
+        ? (currentSlide?.elements ?? []).find((el) => el.id === selectedElementId) ?? null
+        : null;
+
+      if (activeEl && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+        e.preventDefault();
+        const step = e.shiftKey ? 20 : 2;
+        const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+        const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+        updateElementInSlide(activeSlideIndex, activeEl.id, {
+          x: Math.round(activeEl.x + dx),
+          y: Math.round(activeEl.y + dy),
+        });
+        return;
+      }
+
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
         setActiveSlideIndex(Math.max(0, activeSlideIndex - 1));
@@ -312,7 +338,10 @@ export function CarouselStudioPage({
         setActiveSlideIndex(Math.min(slides.length - 1, activeSlideIndex + 1));
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
         e.preventDefault();
-        if (slides[activeSlideIndex]) {
+        if (activeEl) {
+          duplicateElementInSlide(activeSlideIndex, activeEl.id);
+          onNotify('Element duplicated.');
+        } else if (slides[activeSlideIndex]) {
           duplicateSlide(activeSlideIndex);
           onNotify('Slide duplicated.');
         }
@@ -349,6 +378,8 @@ export function CarouselStudioPage({
     canUndo,
     canRedo,
     duplicateSlide,
+    duplicateElementInSlide,
+    updateElementInSlide,
     saveDesignToSupabase,
     setActiveSlideIndex,
     setSelectedElementId,
@@ -821,13 +852,13 @@ export function CarouselStudioPage({
         >
           {/* Canvas Top Utility Strip */}
           <div className="px-4 py-2 border-b border-white/10 bg-[#141414]/90 flex items-center justify-between gap-2 shrink-0 z-20">
-            <div className="flex items-center gap-2 text-[11px] font-mono text-white/75">
-              <span className="text-[#C88F98]">
-                {dimConfig.width}×{dimConfig.height}
+            <div className="flex items-center gap-2.5 text-[11px] font-mono text-white/75">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#C88F98]/15 border border-[#C88F98]/35 text-[#F6EFF0] text-[10px] font-medium tracking-wide whitespace-nowrap">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#C88F98]" />
+                {dimConfig.width}×{dimConfig.height} · {dimConfig.label}
               </span>
-              <span className="hidden sm:inline text-white/40">·</span>
-              <span className="hidden sm:inline text-white/55">
-                Drag elements to move · Corner handles to resize · Double-click text to edit
+              <span className="hidden md:inline text-white/50">
+                Drag to move · Corner handles to resize · Double-click text to edit
               </span>
             </div>
 
@@ -882,6 +913,93 @@ export function CarouselStudioPage({
               </p>
             </div>
           )}
+
+          {/* Canva-style Floating Context Quick-Toolbar when an element is selected */}
+          {(() => {
+            const activeSlide = slides[activeSlideIndex];
+            const selectedEl =
+              selectedElementId && activeSlide
+                ? (activeSlide.elements ?? []).find((el) => el.id === selectedElementId) ?? null
+                : null;
+            if (!selectedEl) return null;
+            return (
+              <div
+                aria-label="Selected element quick actions"
+                className="absolute top-12 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 px-2 py-1 rounded-full border border-white/15 bg-[#120F10]/92 backdrop-blur-md shadow-xl text-[11px] font-mono text-white/85"
+              >
+                <span className="hidden sm:inline px-2 text-white/55 tabular-nums">
+                  {Math.round(selectedEl.x)},{Math.round(selectedEl.y)} · {Math.round(selectedEl.width)}×{Math.round(selectedEl.height)}
+                </span>
+                <span className="hidden sm:inline h-3.5 w-px bg-white/15" />
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateElementInSlide(activeSlideIndex, selectedEl.id, {
+                      x: Math.round((dimConfig.width - selectedEl.width) / 2),
+                    })
+                  }
+                  title="Center horizontally"
+                  aria-label="Center horizontally"
+                  className="p-1.5 rounded-full hover:bg-white/10 hover:text-[#C88F98] transition-colors cursor-pointer"
+                >
+                  <AlignCenterVertical className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateElementInSlide(activeSlideIndex, selectedEl.id, {
+                      y: Math.round((dimConfig.height - selectedEl.height) / 2),
+                    })
+                  }
+                  title="Center vertically"
+                  aria-label="Center vertically"
+                  className="p-1.5 rounded-full hover:bg-white/10 hover:text-[#C88F98] transition-colors cursor-pointer"
+                >
+                  <AlignCenterHorizontal className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => bringElementToFront(activeSlideIndex, selectedEl.id)}
+                  title="Bring to front"
+                  aria-label="Bring to front"
+                  className="p-1.5 rounded-full hover:bg-white/10 hover:text-[#C88F98] transition-colors cursor-pointer"
+                >
+                  <ArrowUpToLine className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => sendElementToBack(activeSlideIndex, selectedEl.id)}
+                  title="Send to back"
+                  aria-label="Send to back"
+                  className="p-1.5 rounded-full hover:bg-white/10 hover:text-[#C88F98] transition-colors cursor-pointer"
+                >
+                  <ArrowDownToLine className="w-3.5 h-3.5" />
+                </button>
+                <span className="h-3.5 w-px bg-white/15" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    duplicateElementInSlide(activeSlideIndex, selectedEl.id);
+                    onNotify('Element duplicated.');
+                  }}
+                  title="Duplicate element (Ctrl+D)"
+                  aria-label="Duplicate element"
+                  className="p-1.5 rounded-full hover:bg-white/10 hover:text-[#C88F98] transition-colors cursor-pointer"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteElementId(selectedEl.id)}
+                  title="Delete element (Del)"
+                  aria-label="Delete element"
+                  className="p-1.5 rounded-full hover:bg-red-500/20 text-white/75 hover:text-red-400 transition-colors cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            );
+          })()}
 
           {/* Left/Right Slide Stage Arrows */}
           {slides.length > 1 && (
@@ -983,6 +1101,13 @@ export function CarouselStudioPage({
               <Sliders className="w-3.5 h-3.5" />
               <span>Edit</span>
             </button>
+          </div>
+
+          {/* Keyboard shortcut hint strip */}
+          <div className="hidden lg:flex items-center justify-center gap-4 px-4 py-1.5 bg-[#0E0E0E]/80 border-t border-white/[0.06] shrink-0">
+            <span className="font-mono text-[10px] text-white/30 tracking-tight whitespace-nowrap">
+              <span className="text-white/50">↑↓←→</span> nudge &nbsp;·&nbsp; <span className="text-white/50">Shift+↑↓←→</span> ×10 &nbsp;·&nbsp; <span className="text-white/50">Ctrl+D</span> duplicate &nbsp;·&nbsp; <span className="text-white/50">Del</span> delete &nbsp;·&nbsp; <span className="text-white/50">Esc</span> deselect
+            </span>
           </div>
 
           {/* Bottom Slide Filmstrip */}

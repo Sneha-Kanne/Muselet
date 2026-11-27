@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Rnd } from 'react-rnd';
 import { GraphicElementSvg } from '@/src/components/features/carousel/GraphicElementSvg';
 import { DIMENSION_CONFIGS, INDIC_FONT_FALLBACK } from '@/src/lib/carousel/presets';
@@ -77,6 +77,10 @@ export const CarouselSlideView = React.forwardRef<HTMLDivElement, CarouselSlideV
     const height = dimConfig.height;
 
     const editableRefs = useRef<Record<string, HTMLDivElement | null>>({});
+    const [snapGuides, setSnapGuides] = useState<{ x: boolean; y: boolean }>({
+      x: false,
+      y: false,
+    });
 
     useEffect(() => {
       if (!interactive || !editingElementId) return;
@@ -300,6 +304,34 @@ export const CarouselSlideView = React.forwardRef<HTMLDivElement, CarouselSlideV
             </div>
           )}
 
+          {/* Canva-style Center Snap Alignment Hairlines */}
+          {interactive && !isExport && snapGuides.x && (
+            <div
+              data-export-ignore="true"
+              aria-hidden="true"
+              className="no-export absolute top-0 bottom-0 pointer-events-none z-50"
+              style={{
+                left: `${width / 2}px`,
+                width: '2px',
+                backgroundColor: '#EC4899',
+                boxShadow: '0 0 8px rgba(236, 72, 153, 0.45)',
+              }}
+            />
+          )}
+          {interactive && !isExport && snapGuides.y && (
+            <div
+              data-export-ignore="true"
+              aria-hidden="true"
+              className="no-export absolute left-0 right-0 pointer-events-none z-50"
+              style={{
+                top: `${height / 2}px`,
+                height: '2px',
+                backgroundColor: '#EC4899',
+                boxShadow: '0 0 8px rgba(236, 72, 153, 0.45)',
+              }}
+            />
+          )}
+
           {/* Elements Layer: Interactive react-rnd on main stage, static positioned divs on thumbnails/export */}
           {sortedElements.map((el) => {
             const isSelected = interactive && selectedElementId === el.id;
@@ -340,10 +372,32 @@ export const CarouselSlideView = React.forwardRef<HTMLDivElement, CarouselSlideV
                 onDragStart={() => {
                   onSelectElement?.(el.id);
                 }}
+                onDrag={(_e, d) => {
+                  const centerX = d.x + el.width / 2;
+                  const centerY = d.y + el.height / 2;
+                  const nearX = Math.abs(centerX - width / 2) <= 14;
+                  const nearY = Math.abs(centerY - height / 2) <= 14;
+                  setSnapGuides((prev) =>
+                    prev.x === nearX && prev.y === nearY
+                      ? prev
+                      : { x: nearX, y: nearY }
+                  );
+                }}
                 onDragStop={(_e, d) => {
+                  const centerX = d.x + el.width / 2;
+                  const centerY = d.y + el.height / 2;
+                  const snappedX =
+                    Math.abs(centerX - width / 2) <= 14
+                      ? Math.round(width / 2 - el.width / 2)
+                      : Math.round(d.x);
+                  const snappedY =
+                    Math.abs(centerY - height / 2) <= 14
+                      ? Math.round(height / 2 - el.height / 2)
+                      : Math.round(d.y);
+                  setSnapGuides({ x: false, y: false });
                   onUpdateElement?.(el.id, {
-                    x: Math.round(d.x),
-                    y: Math.round(d.y),
+                    x: snappedX,
+                    y: snappedY,
                   });
                 }}
                 onResizeStop={(_e, _direction, refEl, _delta, position) => {

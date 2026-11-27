@@ -20,12 +20,17 @@ export function RequireAuth({
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[var(--bg-primary)] px-6">
-        <div className="w-full max-w-md border border-[var(--border)] bg-[var(--bg-secondary)]/45 p-8 rounded-sm space-y-4">
-          <div className="flex items-center gap-2">
-            <AppIcon size={24} className="shrink-0" />
-            <p className="font-display text-xl text-[var(--text-primary)]">Muselet</p>
+        <div className="w-full max-w-sm space-y-6 text-center">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[var(--accent-brand)]/10 border border-[var(--accent-brand)]/20 mx-auto">
+            <AppIcon size={32} />
           </div>
-          <LiterarySkeleton lines={3} />
+          <div className="space-y-1">
+            <p className="font-display text-xl text-[var(--text-primary)]">Muselet</p>
+            <p className="text-xs text-[var(--text-muted)]">Opening your creative desk…</p>
+          </div>
+          <div className="max-w-xs mx-auto">
+            <LiterarySkeleton lines={3} />
+          </div>
         </div>
       </div>
     );

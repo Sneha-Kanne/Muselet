@@ -420,12 +420,17 @@ export function CanvaLeftSidebar({ onNotify }: CanvaLeftSidebarProps) {
                                   color: isDarkCard ? '#F5EFE6' : '#1E1719',
                                 }}
                               >
-                                <span
-                                  className="text-[9px] font-mono uppercase tracking-wider opacity-80"
-                                  style={{ color: tpl.accentColor }}
-                                >
-                                  {tpl.category}
-                                </span>
+                                <div className="flex items-center justify-between gap-2">
+                                  <span
+                                    className="text-[9px] font-mono uppercase tracking-wider opacity-80"
+                                    style={{ color: tpl.accentColor }}
+                                  >
+                                    {tpl.category}
+                                  </span>
+                                  <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 px-2 py-0.5 rounded-full bg-black/65 text-white text-[9px] font-medium backdrop-blur-xs">
+                                    Apply
+                                  </span>
+                                </div>
                                 <div className="space-y-0.5">
                                   <p className="font-display text-sm font-medium leading-tight line-clamp-1">
                                     {tpl.name}

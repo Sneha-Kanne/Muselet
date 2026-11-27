@@ -5,6 +5,8 @@ import {
   Bookmark,
   BookmarkCheck,
   BookOpen,
+  Check,
+  Copy,
   ExternalLink,
   Feather,
   Film,
@@ -127,6 +129,20 @@ export function InspirationStudioPage({
     'all' | InspirationSaveItemCategory
   >('all');
   const [creatingDraftKey, setCreatingDraftKey] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const handleCopyText = async (key: string, value: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      onNotify(label);
+      window.setTimeout(() => {
+        setCopiedKey((curr) => (curr === key ? null : curr));
+      }, 1800);
+    } catch {
+      onNotify('Copy unavailable in this browser context.');
+    }
+  };
 
   const fetchSavedCollection = useCallback(async () => {
     const client = supabase;
@@ -545,6 +561,24 @@ export function InspirationStudioPage({
                       <Button
                         variant="ghost"
                         size="sm"
+                        onClick={() =>
+                          void handleCopyText(
+                            `copy-${key}`,
+                            promptText,
+                            'Prompt copied to clipboard.'
+                          )
+                        }
+                      >
+                        {copiedKey === `copy-${key}` ? (
+                          <Check className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                        <span>{copiedKey === `copy-${key}` ? 'Copied' : 'Copy'}</span>
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         loading={creatingDraftKey === key}
                         onClick={() => void handleWriteFromPrompt(key, promptText)}
                       >
@@ -695,21 +729,29 @@ export function InspirationStudioPage({
                 <div className="border border-[var(--border)] bg-[var(--bg-secondary)]/35 rounded-sm p-6 md:p-8 space-y-6">
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                     <div className="flex flex-wrap items-center gap-6">
-                      {palette.colors.map((hex, idx) => (
-                        <div
-                          key={`${hex}-${idx}`}
-                          className="flex flex-col items-center gap-2"
-                        >
-                          <span
-                            className="w-12 h-12 rounded-full border border-[var(--border)] shadow-xs"
-                            style={{ backgroundColor: hex }}
-                            title={hex}
-                          />
-                          <span className="font-mono text-xs text-[var(--text-muted)]">
-                            {hex}
-                          </span>
-                        </div>
-                      ))}
+                      {palette.colors.map((hex, idx) => {
+                        const hexKey = `hex-${idx}-${hex}`;
+                        const isCopied = copiedKey === hexKey;
+                        return (
+                          <button
+                            key={`${hex}-${idx}`}
+                            type="button"
+                            onClick={() =>
+                              void handleCopyText(hexKey, hex, `Copied color ${hex}`)
+                            }
+                            title={`Click to copy ${hex}`}
+                            className="group flex flex-col items-center gap-2 cursor-pointer"
+                          >
+                            <span
+                              className="w-12 h-12 rounded-full border border-[var(--border)] shadow-xs transition-transform group-hover:scale-105"
+                              style={{ backgroundColor: hex }}
+                            />
+                            <span className="font-mono text-xs text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors">
+                              {isCopied ? 'Copied!' : hex}
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
 
                     <Button
