@@ -25,7 +25,7 @@ function createGeminiClient(apiKey: string): GoogleGenAI {
       headers: {
         'User-Agent': 'aistudio-build',
       },
-      timeout: 25000,
+      timeout: 45000,
     },
   });
 }

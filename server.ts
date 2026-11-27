@@ -70,7 +70,7 @@ function createRateLimiter(
   };
 }
 
-const rateLimiter = createRateLimiter(10, 60000);
+const rateLimiter = createRateLimiter(25, 60000);
 
 function extractErrorMessage(err: unknown): string {
   if (err instanceof Error) {
@@ -83,13 +83,13 @@ function handleAiRouteError(err: unknown, res: Response) {
   const msg = extractErrorMessage(err);
   console.error('[AI Route Error]', err);
 
-  if (/429|rate limit|busy|overwhelmed|quota|500|failed/i.test(msg)) {
-    res.status(200).json({
+  if (/429|rate limit|busy|overwhelmed|quota|RESOURCE_EXHAUSTED|502|503|504/i.test(msg)) {
+    res.status(503).json({
       error: 'AI_BUSY',
       message: 'Our muse is currently overwhelmed. Please try again in 30 seconds.',
     });
   } else {
-    res.status(500).json({ error: msg });
+    res.status(500).json({ error: msg, message: msg });
   }
 }
 
