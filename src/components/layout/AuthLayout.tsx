@@ -55,7 +55,7 @@ export function AuthLayout({
       </main>
 
       <footer className="mx-auto w-full max-w-[1200px] text-center text-xs text-[var(--text-muted)]">
-        Muselet · Rose Parchment &amp; Velvet Noir · Literary Writing Studio
+        Muselet · Oxblood &amp; Parchment · Literary Writing Studio
       </footer>
     </div>
   );

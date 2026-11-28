@@ -16,17 +16,17 @@ export function SongCard({ song }: SongCardProps) {
         )}`);
 
   return (
-    <div className="bg-[var(--bg-secondary)]/50 dark:bg-[#1a1a1a] border border-[var(--border)] dark:border-[#2a2a2a] rounded-lg p-4 hover:border-[#B07D85] transition-colors flex flex-col justify-between gap-3">
+    <div className="bg-[var(--bg-secondary)]/50 border border-[var(--border)] rounded-lg p-4 hover:border-[var(--accent-border)] transition-colors flex flex-col justify-between gap-3">
       <div>
-        <h3 className="font-serif font-semibold text-lg text-[var(--text-primary)] dark:text-[#F3EDE4] mb-1 leading-snug">
+        <h3 className="font-display font-semibold text-lg text-[var(--text-primary)] mb-1 leading-snug">
           {song.title}
         </h3>
-        <p className="text-sm text-[var(--text-muted)] dark:text-[#8B7E6F] mb-3">
+        <p className="text-sm text-[var(--text-muted)] mb-3">
           {song.artist}
         </p>
 
         {song.spotify_id ? (
-          <div className="mb-3 rounded-md overflow-hidden border border-[var(--border)] dark:border-[#2a2a2a] bg-[var(--bg-primary)]">
+          <div className="mb-3 rounded-md overflow-hidden border border-[var(--border)] bg-[var(--bg-primary)]">
             <iframe
               title={`${song.title} by ${song.artist} on Spotify`}
               src={`https://open.spotify.com/embed/track/${song.spotify_id}`}
@@ -41,7 +41,7 @@ export function SongCard({ song }: SongCardProps) {
       </div>
 
       <div className="flex items-center justify-between gap-3">
-        <span className="text-xs px-2 py-1 rounded bg-[var(--bg-tertiary)] dark:bg-[#2a2a2a] text-[var(--accent-primary)] dark:text-[#B07D85] truncate">
+        <span className="text-xs px-2 py-1 rounded bg-[var(--bg-tertiary)] text-[var(--accent)] truncate">
           {song.genre || 'Soundtrack'}
         </span>
         <a

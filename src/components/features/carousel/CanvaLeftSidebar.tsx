@@ -2,10 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Image as ImageIcon,
   LayoutGrid,
+  Search,
   Shapes,
   Trash2,
   Type,
   Upload,
+  X,
 } from 'lucide-react';
 import { SketchPicker } from 'react-color';
 import { GraphicElementSvg } from '@/src/components/features/carousel/GraphicElementSvg';
@@ -14,6 +16,8 @@ import { INDIC_FONT_FALLBACK } from '@/src/lib/carousel/presets';
 import { uploadAssetToCarouselBucket } from '@/src/lib/carousel/templateStorage';
 import { BACKGROUND_GRADIENTS } from '@/src/lib/carousel/templates';
 import { EXPANDED_CAROUSEL_TEMPLATES } from '@/src/data/carouselTemplates';
+import { CAROUSEL_TEMPLATES } from '@/src/lib/carousel/templates';
+import { FONT_LIBRARY } from '@/src/lib/fonts';
 import { supabase } from '@/src/lib/supabase/client';
 import { useAuth } from '@/src/hooks/useAuth';
 import { useCarouselStore } from '@/src/stores/useCarouselStore';
@@ -50,6 +54,91 @@ function fileToDataUrl(file: File): Promise<string> {
   });
 }
 
+
+interface SearchResultsProps {
+  query: string;
+  onPickFont: (family: string) => void;
+  onAddGraphic: (id: GraphicShapeId) => void;
+  onAddText: (variant: 'heading' | 'subheading' | 'body' | 'indic') => void;
+  onApplyTemplate: (tpl: import('@/src/types/carousel').CarouselTemplateConfig) => void;
+}
+
+const SEARCH_TEXT_PRESETS: ReadonlyArray<{ id: 'heading' | 'subheading' | 'body' | 'indic'; label: string; keywords: string }> = [
+  { id: 'heading', label: 'Add a Heading', keywords: 'text title heading h1 headline' },
+  { id: 'subheading', label: 'Add a Subheading', keywords: 'text subtitle subheading h2' },
+  { id: 'body', label: 'Add Body Text', keywords: 'text paragraph body copy' },
+  { id: 'indic', label: 'Add Indic Script Text', keywords: 'text indic devanagari telugu tamil malayalam' },
+];
+
+function SearchResults({ query, onPickFont, onAddGraphic, onAddText, onApplyTemplate }: SearchResultsProps) {
+  const q = query.trim().toLowerCase();
+
+  const fonts = FONT_LIBRARY.filter((f) => !q || f.label.toLowerCase().includes(q) || f.category.toLowerCase().includes(q) || f.id.includes(q)).slice(0, 14);
+  const graphics = GRAPHIC_ASSETS.filter((g) => !q || g.label.toLowerCase().includes(q) || g.category.includes(q) || g.id.includes(q)).slice(0, 14);
+  const textPresets = SEARCH_TEXT_PRESETS.filter((t) => !q || t.label.toLowerCase().includes(q) || t.keywords.includes(q));
+  const templates = [...CAROUSEL_TEMPLATES, ...EXPANDED_CAROUSEL_TEMPLATES]
+    .filter((t) => !q || t.name.toLowerCase().includes(q) || t.category.toLowerCase().includes(q) || (t.description || '').toLowerCase().includes(q))
+    .slice(0, 10);
+
+  const total = fonts.length + graphics.length + textPresets.length + templates.length;
+  if (total === 0) {
+    return <p className="px-1 py-2 text-[11px] text-[var(--text-muted)]">No matches for “{query}”.</p>;
+  }
+
+  const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
+    <div className="space-y-1">
+      <p className="text-[9px] font-mono uppercase tracking-wider text-[var(--accent-primary)] px-1 pt-1.5">{title}</p>
+      <div className="max-h-44 overflow-y-auto space-y-0.5">{children}</div>
+    </div>
+  );
+
+  return (
+    <div className="max-h-80 overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--bg-primary)] p-1.5 space-y-1">
+      {fonts.length > 0 && (
+        <Section title={'Fonts (' + fonts.length + ')'}>
+          {fonts.map((f) => (
+            <button key={f.id} type="button" onClick={() => onPickFont(f.family)}
+              className="w-full text-left px-2 py-1.5 rounded-md hover:bg-[var(--accent-subtle)] cursor-pointer">
+              <span className="block text-[12px] text-[var(--text-primary)] truncate" style={{ fontFamily: f.family }}>{f.label}</span>
+              <span className="block text-[9px] text-[var(--text-muted)]">{f.category}</span>
+            </button>
+          ))}
+        </Section>
+      )}
+      {textPresets.length > 0 && (
+        <Section title="Elements">
+          {textPresets.map((t) => (
+            <button key={t.id} type="button" onClick={() => onAddText(t.id)}
+              className="w-full text-left px-2 py-1.5 rounded-md hover:bg-[var(--accent-subtle)] text-[11px] text-[var(--text-primary)] cursor-pointer">{t.label}</button>
+          ))}
+        </Section>
+      )}
+      {graphics.length > 0 && (
+        <Section title={'Graphics (' + graphics.length + ')'}>
+          {graphics.map((g) => (
+            <button key={g.id} type="button" onClick={() => onAddGraphic(g.id)}
+              className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-[var(--accent-subtle)] cursor-pointer">
+              <span className="w-7 h-7 shrink-0 rounded border border-[var(--border)] bg-[var(--bg-secondary)] p-0.5"><GraphicElementSvg graphicId={g.id} color={g.defaultColor} /></span>
+              <span className="text-[11px] text-[var(--text-primary)] truncate">{g.label}</span>
+            </button>
+          ))}
+        </Section>
+      )}
+      {templates.length > 0 && (
+        <Section title={'Templates (' + templates.length + ')'}>
+          {templates.map((t) => (
+            <button key={t.id} type="button" onClick={() => onApplyTemplate(t)}
+              className="w-full text-left px-2 py-1.5 rounded-md hover:bg-[var(--accent-subtle)] cursor-pointer">
+              <span className="block text-[11px] font-medium text-[var(--text-primary)] truncate">{t.name}</span>
+              <span className="block text-[9px] text-[var(--text-muted)] truncate">{t.category}</span>
+            </button>
+          ))}
+        </Section>
+      )}
+    </div>
+  );
+}
+
 export function CanvaLeftSidebar({ onNotify }: CanvaLeftSidebarProps) {
   const { user } = useAuth();
   const {
@@ -63,9 +152,13 @@ export function CanvaLeftSidebar({ onNotify }: CanvaLeftSidebarProps) {
     removeUploadedAsset,
     updateSlideBackground,
     updateSlide,
+    selectedElementId,
+    updateElementInSlide,
   } = useCarouselStore();
 
   const [activeTab, setActiveTab] = useState<LeftAssetTab>('templates');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [showBgPicker, setShowBgPicker] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadingBg, setUploadingBg] = useState(false);
@@ -316,6 +409,19 @@ export function CanvaLeftSidebar({ onNotify }: CanvaLeftSidebarProps) {
     { id: 'background', label: 'Background', icon: ImageIcon },
   ];
 
+  const applyFontToSelection = (fontFamily: string) => {
+    if (!activeSlide) return;
+    const targetId = selectedElementId ?? activeSlide.elements.find((el) => el.type === 'text')?.id;
+    if (!targetId) {
+      onNotify('Add a text element first, then choose a font.');
+      return;
+    }
+    const el = activeSlide.elements.find((e) => e.id === targetId);
+    updateElementInSlide(activeSlideIndex, targetId, {
+      styles: { ...(el?.styles ?? {}), fontFamily },
+    });
+  };
+
   const solidBgValue =
     activeSlide?.background.type === 'color' ? activeSlide.background.value : '#FBF8F6';
 
@@ -352,6 +458,43 @@ export function CanvaLeftSidebar({ onNotify }: CanvaLeftSidebarProps) {
             </button>
           );
         })}
+      </div>
+
+      {/* Search */}
+      <div className="px-3.5 pt-2 pb-1 shrink-0">
+        {searchOpen ? (
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 rounded-lg border border-[var(--accent-border)] bg-[var(--bg-secondary)]/50 px-2.5 py-1.5">
+              <Search className="w-3.5 h-3.5 text-[var(--accent-primary)] shrink-0" />
+              <input
+                autoFocus
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Escape') { setSearchOpen(false); setSearchQuery(''); } }}
+                placeholder="Search fonts, elements, graphics, templates…"
+                className="flex-1 min-w-0 bg-transparent text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+              />
+              <button type="button" onClick={() => { setSearchOpen(false); setSearchQuery(''); }} className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer" aria-label="Close search">
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <SearchResults
+              query={searchQuery}
+              onPickFont={applyFontToSelection}
+              onAddGraphic={handleAddGraphic}
+              onAddText={handleAddTextPreset}
+              onApplyTemplate={(tpl) => { applyTemplateToSlide(activeSlideIndex, tpl); onNotify('Applied template: ' + tpl.name); }}
+            />
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)]/40 hover:border-[var(--accent-border)] hover:bg-[var(--accent-subtle)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+          >
+            <Search className="w-3.5 h-3.5" /> Search fonts, elements &amp; templates
+          </button>
+        )}
       </div>
 
       {/* Scrollable Tab Content */}
@@ -471,9 +614,6 @@ export function CanvaLeftSidebar({ onNotify }: CanvaLeftSidebarProps) {
         {/* 2. ELEMENTS TAB */}
         {activeTab === 'elements' && (
           <div className="space-y-4">
-            <p className="text-[11px] text-[var(--text-muted)]">
-              Click or drag any graphic onto the canvas.
-            </p>
 
             {GRAPHIC_CATEGORIES.map((cat) => {
               const items = GRAPHIC_ASSETS.filter((g) => g.category === cat.id);

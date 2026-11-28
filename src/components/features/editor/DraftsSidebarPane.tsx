@@ -453,7 +453,7 @@ export function DraftsSidebarPane({
           </p>
 
           {loading ? (
-            <div className="px-2 py-2 space-y-4 animate-pulse">
+            <div className="px-2 py-2 space-y-4 skeleton-shimmer">
               {[78, 60, 88, 52].map((w, idx) => (
                 <div key={idx} className="space-y-1.5">
                   <div

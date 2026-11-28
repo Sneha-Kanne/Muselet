@@ -258,76 +258,44 @@ Supabase provides PostgreSQL database functionality, authentication, and storage
 
 ```text
 Muselet/
-│
-├── public/
-│   ├── assets/
+├── public/                 # logo, icons (PWA), manifest, service worker, offline page
 │   ├── icon.svg
 │   ├── logo.svg
 │   ├── manifest.json
 │   ├── offline.html
+│   ├── sw.js
+│   ├── apple-touch-icon.png
 │   ├── pwa-192x192.png
 │   ├── pwa-512x512.png
-│   ├── pwa-maskable-512x512.png
-│   └── sw.js
-│
+│   └── pwa-maskable-512x512.png
 ├── server/
+│   ├── app.ts             # Express API
 │   └── lib/
-│       ├── gemini.ts
+│       ├── gemini.ts      # Gemini client + retry + model fallback
 │       ├── mediaEnricher.ts
 │       └── supabaseServer.ts
-│
 ├── src/
-│   ├── assets/
-│   │   └── images/
-│   │
-│   ├── components/
-│   │   ├── auth/
-│   │   ├── brand/
-│   │   ├── features/
-│   │   │   ├── carousel/
-│   │   │   ├── command/
-│   │   │   ├── editor/
-│   │   │   ├── landing/
-│   │   │   ├── mood/
-│   │   │   ├── publishing/
-│   │   │   └── reading/
-│   │   ├── layout/
-│   │   ├── pwa/
-│   │   └── ui/
-│   │
+│   ├── components/        # brand, ui, layout, auth, pwa, features/*
 │   ├── contexts/
-│   ├── data/
 │   ├── hooks/
-│   │
 │   ├── lib/
-│   │   ├── ai/
-│   │   │   ├── analyze.ts
-│   │   │   ├── inspire.ts
-│   │   │   └── splitSlides.ts
+│   │   ├── ai/            # inspire, analyze, splitSlides
 │   │   ├── audio/
 │   │   ├── carousel/
 │   │   ├── editor/
+│   │   ├── fonts.ts
 │   │   ├── reading/
 │   │   ├── supabase/
 │   │   └── utils/
-│   │
-│   ├── pages/
-│   │   ├── app/
-│   │   ├── auth/
-│   │   └── public/
-│   │
-│   ├── stores/
+│   ├── pages/             # app, auth, public
+│   ├── stores/            # zustand
 │   ├── types/
 │   ├── App.tsx
 │   ├── index.css
 │   └── main.tsx
-│
 ├── .env.example
-├── .gitignore
 ├── index.html
-├── metadata.json
 ├── package.json
-├── package-lock.json
 ├── server.ts
 ├── tsconfig.json
 └── vite.config.ts
@@ -364,7 +332,7 @@ npm install
 
 ### 4. Configure Environment Variables
 
-Create a `.env.local` file in the project root and configure the following variables:
+Create a `.env` file in the project root and configure the following variables:
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
@@ -450,7 +418,7 @@ The following commands are defined in `package.json`.
 |---|---|
 | `npm install` | Installs project dependencies. |
 | `npm run dev` | Starts the development server. |
-| `npm run build` | Builds the frontend using Vite. |
+| `npm run build` | Builds the frontend (Vite) **and** the Express API bundle (`api/index.js`). |
 | `npm start` | Starts the Express server. |
 | `npm run preview` | Runs Vite's production build preview. |
 | `npm run lint` | Runs TypeScript type checking using `tsc --noEmit`. |
@@ -563,8 +531,8 @@ The application uses a literary visual design with typography-focused layouts, p
 
 The theme toggle supports the following appearances:
 
-- Rose Parchment
-- Velvet Noir
+- Parchment
+- Oxblood Noir
 
 The application also includes reusable interface components, animated transitions, loading states, notifications, a command palette, and keyboard shortcuts.
 

@@ -55,6 +55,56 @@ export const FONT_FAMILY_OPTIONS: ReadonlyArray<{
       '"Noto Sans", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Malayalam", sans-serif',
     note: 'Indic & multilingual',
   },
+  {
+    value: 'Fraunces',
+    label: 'Fraunces',
+    cssStack: '"Fraunces", Georgia, serif',
+  },
+  {
+    value: 'Merriweather',
+    label: 'Merriweather',
+    cssStack: '"Merriweather", Georgia, serif',
+  },
+  {
+    value: 'Libre Baskerville',
+    label: 'Libre Baskerville',
+    cssStack: '"Libre Baskerville", Georgia, serif',
+  },
+  {
+    value: 'EB Garamond',
+    label: 'EB Garamond',
+    cssStack: '"EB Garamond", Georgia, serif',
+  },
+  {
+    value: 'Crimson Pro',
+    label: 'Crimson Pro',
+    cssStack: '"Crimson Pro", Georgia, serif',
+  },
+  {
+    value: 'DM Sans',
+    label: 'DM Sans',
+    cssStack: '"DM Sans", system-ui, sans-serif',
+  },
+  {
+    value: 'Manrope',
+    label: 'Manrope',
+    cssStack: '"Manrope", system-ui, sans-serif',
+  },
+  {
+    value: 'Space Grotesk',
+    label: 'Space Grotesk',
+    cssStack: '"Space Grotesk", system-ui, sans-serif',
+  },
+  {
+    value: 'Lexend',
+    label: 'Lexend',
+    cssStack: '"Lexend", system-ui, sans-serif',
+  },
+  {
+    value: 'JetBrains Mono',
+    label: 'JetBrains Mono',
+    cssStack: '"JetBrains Mono", ui-monospace, monospace',
+  },
 ];
 
 export const FONT_WEIGHT_OPTIONS: ReadonlyArray<{

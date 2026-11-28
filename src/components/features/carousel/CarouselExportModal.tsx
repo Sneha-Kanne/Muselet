@@ -72,7 +72,7 @@ export function CarouselExportModal({
   const quality = settings.exportQuality ?? 2;
   const format = settings.exportFormat ?? 'png';
   const includeSafeZone = Boolean(settings.exportIncludeSafeZone);
-  const exportOpts = { quality, format, includeSafeZone };
+  const exportOpts = { quality, format, includeSafeZone, customWidth: settings.customWidth, customHeight: settings.customHeight };
 
   const handleExportSingle = async () => {
     setExportingType('single');

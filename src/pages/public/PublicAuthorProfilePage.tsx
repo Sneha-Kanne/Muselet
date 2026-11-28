@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Layers, Sparkles, User, Users } from 'lucide-react';
+import { ArrowLeft, BookOpen, Layers, Feather, User, Users } from 'lucide-react';
 import { Button } from '@/src/components/ui/Button';
 import { LiterarySkeleton } from '@/src/components/ui/Skeleton';
 import { ThemeToggle } from '@/src/components/ui/ThemeToggle';
@@ -236,7 +236,7 @@ export function PublicAuthorProfilePage({
               {works.length === 0 ? (
                 <div className="border border-[var(--border)] bg-[var(--bg-secondary)]/30 rounded-sm p-12 text-center space-y-4">
                   <div className="mx-auto w-12 h-12 rounded-full border border-[var(--border)] bg-[var(--bg-primary)] flex items-center justify-center text-[var(--text-muted)]">
-                    <Sparkles className="w-5 h-5" strokeWidth={1.5} />
+                    <Feather className="w-5 h-5" strokeWidth={1.5} />
                   </div>
                   <h3 className="font-display text-xl text-[var(--text-primary)]">
                     This writer is currently in their cocoon

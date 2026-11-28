@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Sparkles, Wand2, X } from 'lucide-react';
+import { Feather, Scissors, X } from 'lucide-react';
 import { SAMPLE_POEMS } from '@/src/lib/carousel/samplePoems';
 import { Button } from '@/src/components/ui/Button';
 import { useModalFocusTrap } from '@/src/hooks/useModalFocusTrap';
@@ -143,7 +143,7 @@ export function SmartSplitModal({
         <header className="px-6 py-4 border-b border-[var(--border)] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-7 h-7 rounded-full bg-[var(--accent-terracotta)]/15 text-[var(--accent-terracotta)] flex items-center justify-center">
-              <Wand2 className="w-4 h-4" />
+              <Scissors className="w-4 h-4" />
             </div>
             <div>
               <h2 className="font-display text-lg text-[var(--text-primary)]">
@@ -268,7 +268,7 @@ export function SmartSplitModal({
             onClick={() => void handleRunSplit()}
             disabled={textInput.trim().length < 5}
           >
-            {!isSplitting ? <Sparkles className="w-4 h-4 mr-1" /> : null}
+            {!isSplitting ? <Feather className="w-4 h-4 mr-1" /> : null}
             <span>{isSplitting ? 'Splitting Slides...' : 'Generate Carousel Slides'}</span>
           </Button>
         </footer>

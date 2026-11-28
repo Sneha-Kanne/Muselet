@@ -1,82 +1,194 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  /* Rose Parchment Atelier — Light Mode */
-  --bg-primary: #FBF8F6;
-  --bg-secondary: #F4ECE9;
-  --bg-tertiary: #EAE0DC;
-  --text-primary: #1E1719;
-  --text-secondary: #594A4E;
-  --text-muted: #726166;
-  --accent-brand: #B07D85;
-  --accent-primary: #945862;
-  --accent-primary-hover: #7F4852;
-  --accent-rose: #B07D85;
-  --accent-mauve: #96819E;
-  --accent-sage: #76917E;
-  --accent-terracotta: #945862;
-  --border: #E6D9D5;
-  --border-strong: #D2C0BA;
+/* ============================================================================
+   Muselet — "Oxblood & Parchment"
+   A handcrafted single-hue design system.
 
-  /* Design system tokens */
+   One brand hue (oxblood, a deep literary red-brown ~346°) carries every
+   accent in the product. Neutrals are warm parchment in light mode and
+   oxblood-tinted noir in dark mode. Nothing is pure #000 or pure #FFF.
+   Light accent is a deep shade; dark accent is a luminous blush shade;
+   both clear WCAG AA against their backgrounds. On-accent text flips.
+   ========================================================================= */
+
+@theme {
+  /* ---- Typography families ------------------------------------------------
+     Fraunces  — expressive display serif (headings, wordmark)
+     Lora      — literary reading serif (prose, quotes)
+     Cormorant Garamond — editorial serif (reading pages, folio details)
+     Plus Jakarta Sans  — humanist UI sans (interface, controls, labels)
+     JetBrains Mono     — monospace metadata (keys, counters, kickers)
+     Indic fallbacks are appended for English + Indic scripts. */
+  --font-display: "Fraunces", "Cormorant Garamond", Georgia, serif;
+  --font-editorial: "Cormorant Garamond", Georgia, serif;
+  --font-literary: "Lora", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Malayalam", Georgia, serif;
+  --font-ui: "Plus Jakarta Sans", "Noto Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* ---- Modular type scale (1.200 minor third, rem-based) ------------------
+     Sizes are tuned for a dense studio UI with generous reading measure.
+     Existing Tailwind names map onto this scale; nothing renders below 12px. */
+  --text-xs: 0.75rem;        /* 12px — captions, meta, kickers */
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.8125rem;      /* 13px — dense UI, secondary */
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;         /* 16px — body */
+  --text-base--line-height: 1.6;
+  --text-lg: 1.125rem;       /* 18px */
+  --text-lg--line-height: 1.55;
+  --text-xl: 1.25rem;        /* 20px */
+  --text-xl--line-height: 1.4;
+  --text-2xl: 1.5rem;        /* 24px */
+  --text-2xl--line-height: 1.3;
+  --text-3xl: 1.953rem;      /* ~31px */
+  --text-3xl--line-height: 1.2;
+  --text-4xl: 2.441rem;      /* ~39px */
+  --text-4xl--line-height: 1.12;
+  --text-5xl: 3.052rem;      /* ~49px */
+  --text-5xl--line-height: 1.08;
+  --text-6xl: 3.815rem;      /* ~61px */
+  --text-6xl--line-height: 1.04;
+
+  /* ---- Radii -------------------------------------------------------------- */
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
-  --shadow-xs: 0 1px 2px 0 color-mix(in srgb, var(--text-primary) 6%, transparent);
-  --shadow-sm: 0 1px 3px 0 color-mix(in srgb, var(--text-primary) 10%, transparent), 0 1px 2px -1px color-mix(in srgb, var(--text-primary) 6%, transparent);
-  --shadow-brand: 0 0 0 3px color-mix(in srgb, var(--accent-brand) 24%, transparent);
+}
 
+/* ----------------------------------------------------------------------------
+   LIGHT — "Parchment"
+   Warm ivory paper, oxblood ink accent, hairline warm borders. */
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg-primary: #FBF8F6;     /* parchment */
+  --bg-secondary: #F4EDE9;   /* card / panel */
+  --bg-tertiary: #EAE1DC;    /* recessed / hover */
+  --bg-elevated: #FFFFFF;    /* popovers on parchment */
+
+  /* Ink */
+  --text-primary: #1E1417;   /* warm near-black, oxblood-tinted */
+  --text-secondary: #554349;
+  --text-muted: #6F5C62;
+  --text-on-accent: var(--accent-contrast);
+
+  /* Hairlines */
+  --border: #E7DCD7;
+  --border-strong: #D2C2BC;
+  --border-subtle: #F0E8E4;
+
+  /* ---- Single brand hue: oxblood ---- */
+  --accent: #6E1F33;
+  --accent-hover: #561828;
+  --accent-active: #431220;
+  --accent-contrast: #FDF8F7;         /* text on accent */
+  --accent-subtle: rgba(110, 31, 51, 0.07);   /* tinted wash */
+  --accent-subtle-hover: rgba(110, 31, 51, 0.12);
+  --accent-border: rgba(110, 31, 51, 0.28);
+  --accent-ring: rgba(110, 31, 51, 0.30);
+  --accent-muted: #8F4A5C;            /* accent-toned text, secondary */
+
+  /* Back-compat aliases — every legacy accent name resolves to the one hue */
+  --accent-brand: var(--accent);
+  --accent-primary: var(--accent);
+  --accent-primary-hover: var(--accent-hover);
+  --accent-rose: var(--accent);
+  --accent-mauve: var(--accent);
+  --accent-sage: var(--accent);
+  --accent-terracotta: var(--accent);
+  --accent-danger: var(--accent-active);      /* semantic shades, same hue */
+  --accent-success: var(--accent);
+
+  /* Shadows — warm-tinted, never gray */
+  --shadow-xs: 0 1px 2px 0 rgba(30, 20, 23, 0.06);
+  --shadow-sm: 0 1px 3px 0 rgba(30, 20, 23, 0.10), 0 1px 2px -1px rgba(30, 20, 23, 0.06);
+  --shadow-md: 0 4px 12px -2px rgba(30, 20, 23, 0.10), 0 2px 4px -2px rgba(30, 20, 23, 0.06);
+  --shadow-lg: 0 12px 32px -8px rgba(30, 20, 23, 0.14), 0 4px 12px -4px rgba(30, 20, 23, 0.08);
+  --shadow-brand: 0 0 0 3px var(--accent-ring);
+
+  /* Legacy radius aliases (tokens also registered in @theme) */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* Font aliases for components referencing var(--font-*) */
   --font-display: "Fraunces", "Cormorant Garamond", Georgia, serif;
   --font-editorial: "Cormorant Garamond", Georgia, serif;
   --font-literary: "Lora", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Malayalam", Georgia, serif;
-  --font-ui: "Plus Jakarta Sans", "Noto Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-ui: "Plus Jakarta Sans", "Noto Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+/* ----------------------------------------------------------------------------
+   DARK — "Oxblood Noir"
+   Deep oxblood-tinted noir, warm ivory ink, luminous blush accent. */
 .dark {
-  /* Velvet Noir & Burnished Rose — Dark Mode */
-  --bg-primary: #120F10;
-  --bg-secondary: #1A1517;
-  --bg-tertiary: #241D20;
-  --text-primary: #F6EFF0;
-  --text-secondary: #C6B7BA;
-  --text-muted: #97868A;
-  --accent-brand: #C88F98;
-  --accent-primary: #C88F98;
-  --accent-primary-hover: #D6A2AA;
-  --accent-rose: #C88F98;
-  --accent-mauve: #AA96B3;
-  --accent-sage: #8BA893;
-  --accent-terracotta: #C88F98;
-  --border: #2B2225;
-  --border-strong: #3E3135;
+  color-scheme: dark;
 
-  /* Recalculate shadow tokens for dark mode */
-  --shadow-xs: 0 1px 2px 0 rgba(0,0,0,0.3);
-  --shadow-sm: 0 1px 3px 0 rgba(0,0,0,0.4), 0 1px 2px -1px rgba(0,0,0,0.3);
-  --shadow-brand: 0 0 0 3px color-mix(in srgb, var(--accent-brand) 28%, transparent);
+  /* Surfaces */
+  --bg-primary: #140F12;
+  --bg-secondary: #1C1519;
+  --bg-tertiary: #261C21;
+  --bg-elevated: #2A1F24;
+
+  /* Ink */
+  --text-primary: #F6EFF1;
+  --text-secondary: #C6B5BA;
+  --text-muted: #98868C;
+  --text-on-accent: var(--accent-contrast);
+
+  /* Hairlines */
+  --border: #2B1F24;
+  --border-strong: #3C2C32;
+  --border-subtle: #221820;
+
+  /* ---- Single brand hue: oxblood (luminous shade for noir) ---- */
+  --accent: #D98C9E;
+  --accent-hover: #E3A2B1;
+  --accent-active: #EBBBC7;
+  --accent-contrast: #1A0B10;
+  --accent-subtle: rgba(217, 140, 158, 0.10);
+  --accent-subtle-hover: rgba(217, 140, 158, 0.16);
+  --accent-border: rgba(217, 140, 158, 0.32);
+  --accent-ring: rgba(217, 140, 158, 0.34);
+  --accent-muted: #C98CA0;
+
+  /* Shadows — deeper in noir */
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.30);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.40), 0 1px 2px -1px rgba(0, 0, 0, 0.30);
+  --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.45), 0 2px 4px -2px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 32px -8px rgba(0, 0, 0, 0.55), 0 4px 12px -4px rgba(0, 0, 0, 0.40);
+  --shadow-brand: 0 0 0 3px var(--accent-ring);
 }
 
+/* ----------------------------------------------------------------------------
+   Base */
 html {
   scroll-behavior: smooth;
   background-color: var(--bg-primary);
   color: var(--text-primary);
   font-family: var(--font-ui);
+  font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 body {
   background-color: var(--bg-primary);
+  /* faint paper tint at the top of every page */
   background-image: radial-gradient(
     ellipse 85% 42% at 50% -8%,
-    color-mix(in srgb, var(--accent-brand) 9%, transparent),
+    color-mix(in srgb, var(--accent) 7%, transparent),
     transparent 70%
   );
   background-repeat: no-repeat;
   color: var(--text-primary);
+  font-family: var(--font-ui);
   margin: 0;
   min-height: 100vh;
   overflow-x: clip;
@@ -85,23 +197,20 @@ body {
 
 .dark body {
   letter-spacing: 0.008em;
-  background-image: radial-gradient(
-    ellipse 85% 42% at 50% -8%,
-    color-mix(in srgb, var(--accent-brand) 12%, transparent),
-    transparent 70%
-  );
 }
 
-/* Editorial rose-tinted text selection */
+/* Hand-set texture, not an AI-default gradient wash */
 ::selection {
-  background-color: color-mix(in srgb, var(--accent-brand) 28%, transparent);
+  background-color: color-mix(in srgb, var(--accent) 28%, transparent);
   color: var(--text-primary);
 }
 
-/* Typography utilities */
+/* ----------------------------------------------------------------------------
+   Typography utilities */
 .font-display {
   font-family: var(--font-display);
   font-variation-settings: "SOFT" 50;
+  letter-spacing: -0.011em;
 }
 
 .font-editorial {
@@ -125,11 +234,26 @@ body {
   text-wrap: balance;
 }
 
+.text-pretty {
+  text-wrap: pretty;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle paper grain overlay */
+/* Small-caps kicker used across the studio — hand-labelled, not decorative */
+.kicker {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ----------------------------------------------------------------------------
+   Subtle paper grain overlay */
 .paper-grain {
   position: relative;
 }
@@ -153,9 +277,10 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='0.04'/%3E%3C/svg%3E");
 }
 
-/* Accessible focus outlines */
+/* ----------------------------------------------------------------------------
+   Accessible focus outlines */
 :focus-visible {
-  outline: 2px solid var(--accent-primary);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -168,6 +293,7 @@ body {
 .card-hover:hover {
   box-shadow: var(--shadow-sm);
   transform: translateY(-1px);
+  border-color: var(--border-strong);
 }
 
 /* Prevent accidental text selection on UI chrome while preserving editor & reader manuscripts */
@@ -208,7 +334,7 @@ textarea,
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: var(--accent-brand);
+  background-color: var(--accent);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -220,7 +346,7 @@ textarea,
   scrollbar-width: none;
 }
 
-/* Smooth editorial input focus transition + luminous rose ring glow */
+/* Smooth editorial input focus transition + accent ring */
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([data-editor-bare="true"]),
 select:not([data-editor-bare="true"]),
 textarea:not([data-editor-bare="true"]) {
@@ -231,8 +357,8 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
 select:not([data-editor-bare="true"]):focus,
 textarea:not([data-editor-bare="true"]):focus {
   outline: none;
-  border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-brand) 24%, transparent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
 /* 150ms subtle route fade-in */
@@ -282,9 +408,9 @@ textarea:not([data-editor-bare="true"]):focus {
 }
 
 .badge-brand {
-  background: color-mix(in srgb, var(--accent-brand) 14%, transparent);
-  color: var(--accent-primary);
-  border: 1px solid color-mix(in srgb, var(--accent-brand) 25%, transparent);
+  background: var(--accent-subtle);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
 }
 
 /* Soft glass card surface */

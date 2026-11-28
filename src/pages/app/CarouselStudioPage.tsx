@@ -1,35 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { Root } from 'react-dom/client';
 import { useParams } from 'react-router-dom';
-import {
-  AlignCenterHorizontal,
-  AlignCenterVertical,
-  Archive,
-  ArrowDownToLine,
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpToLine,
-  BookmarkPlus,
-  ChevronDown,
-  Copy,
-  Download,
-  Eye,
-  FileText,
-  Image as ImageIcon,
-  Layers,
-  Loader2,
-  Plus,
-  QrCode,
-  Redo2,
-  Settings,
-  Shield,
-  Sliders,
-  Trash2,
-  Undo2,
-  Upload,
-  Wand2,
-  X,
-} from 'lucide-react';
+import { AlignCenterHorizontal, AlignCenterVertical, Archive, ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUpToLine, BookmarkPlus, ChevronDown, Copy, Download, Eye, FileText, Image as ImageIcon, Layers, Loader2, Maximize2, Minimize2, Plus, QrCode, Redo2, Settings, Shield, Sliders, Trash2, Undo2, Upload, Scissors, X } from 'lucide-react';
 import { CanvaLeftSidebar } from '@/src/components/features/carousel/CanvaLeftSidebar';
 import { CarouselExportModal } from '@/src/components/features/carousel/CarouselExportModal';
 import { CarouselFilmstrip } from '@/src/components/features/carousel/CarouselFilmstrip';
@@ -50,7 +22,7 @@ import {
   exportSlidesPdf,
 } from '@/src/lib/carousel/exportUtils';
 import { GRAPHIC_ASSETS } from '@/src/lib/carousel/graphics';
-import { DIMENSION_CONFIGS } from '@/src/lib/carousel/presets';
+import { DIMENSION_CONFIGS, getDimensionConfig } from '@/src/lib/carousel/presets';
 import { supabase } from '@/src/lib/supabase/client';
 import { useCarouselStore } from '@/src/stores/useCarouselStore';
 import type { GraphicShapeId } from '@/src/types/carousel';
@@ -68,6 +40,7 @@ export function CarouselStudioPage({
   isDark = false,
   onToggleTheme,
 }: CarouselStudioPageProps) {
+  const [fullscreen, setFullscreen] = useState(false);
   const { draftId } = useParams<{ draftId?: string }>();
   const { user } = useAuth();
 
@@ -455,7 +428,7 @@ export function CarouselStudioPage({
   );
 
   const activeSlide = slides[activeSlideIndex];
-  const dimConfig = DIMENSION_CONFIGS[settings.dimension];
+  const dimConfig = getDimensionConfig(settings.dimension, settings.customWidth, settings.customHeight);
 
   const fitScale = Math.max(
     0.2,
@@ -636,7 +609,7 @@ export function CarouselStudioPage({
   };
 
   return (
-    <div className="-mx-5 -my-8 md:-mx-10 md:-my-10 h-[calc(100vh-4rem)] min-h-[600px] flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)] overflow-hidden">
+    <div className={`${fullscreen ? 'fixed inset-0 z-[100] mx-0 my-0 h-screen min-h-0 w-screen' : '-mx-5 -my-8 md:-mx-10 md:-my-10 h-[calc(100vh-4rem)] min-h-[600px]'} flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)] overflow-hidden`}>
       {/* 1. CLEAN GLOBAL TOP BAR */}
       <header className="h-14 bg-[var(--bg-primary)] border-b border-[var(--border)] px-3 sm:px-5 flex items-center justify-between gap-2 shrink-0 z-30 select-none">
         {/* Left: Title + Smart Split + Undo/Redo */}
@@ -650,7 +623,7 @@ export function CarouselStudioPage({
             onClick={() => setSplitModalOpen(true)}
             className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--bg-secondary)]/45 hover:bg-[var(--bg-secondary)] text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
-            <Wand2 className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
+            <Scissors className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
             <span>Smart Split</span>
           </button>
 
@@ -822,6 +795,16 @@ export function CarouselStudioPage({
           {onToggleTheme && (
             <ThemeToggle isDark={isDark} onToggle={onToggleTheme} />
           )}
+          <button
+            type="button"
+            onClick={() => setFullscreen((v) => !v)}
+            title={fullscreen ? 'Exit fullscreen' : 'Fullscreen editing'}
+            aria-label={fullscreen ? 'Exit fullscreen' : 'Enter fullscreen editing'}
+            aria-pressed={fullscreen}
+            className="w-9 h-9 rounded-full border border-[var(--border)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-secondary)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
+          >
+            {fullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+          </button>
 
           <button
             type="button"
@@ -835,30 +818,27 @@ export function CarouselStudioPage({
         </div>
       </header>
 
-      {/* 2. CANVA-STYLE 3-PANE WORKSPACE: 280px Left Asset Library · Center #1a1a1a Canvas · 280px Right Inspector */}
+      {/* 2. CANVA-STYLE 3-PANE WORKSPACE: 280px Left Asset Library · Center #140F12 Canvas · 280px Right Inspector */}
       <div className="flex-1 flex flex-row min-h-0 overflow-hidden">
         {/* LEFT SIDEBAR (280px desktop) */}
         <div className="hidden lg:flex h-full shrink-0">
           <CanvaLeftSidebar onNotify={onNotify} />
         </div>
 
-        {/* CENTER AREA — #1a1a1a Canvas + Bottom Slide Filmstrip */}
+        {/* CENTER AREA — #140F12 Canvas + Bottom Slide Filmstrip */}
         <main
           aria-label="Carousel visual canvas editor"
           onDragOver={handleStageDragOver}
           onDragLeave={handleStageDragLeave}
           onDrop={(e) => void handleStageDrop(e)}
-          className="flex-1 min-w-0 min-h-0 bg-[#1a1a1a] text-[#F6EFF0] relative flex flex-col overflow-hidden"
+          className="flex-1 min-w-0 min-h-0 bg-[#140F12] text-[#F6EFF1] relative flex flex-col overflow-hidden"
         >
           {/* Canvas Top Utility Strip */}
-          <div className="px-4 py-2 border-b border-white/10 bg-[#141414]/90 flex items-center justify-between gap-2 shrink-0 z-20">
+          <div className="px-4 py-2 border-b border-white/10 bg-[#140F12]/90 flex items-center justify-between gap-2 shrink-0 z-20">
             <div className="flex items-center gap-2.5 text-[11px] font-mono text-white/75">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#C88F98]/15 border border-[#C88F98]/35 text-[#F6EFF0] text-[10px] font-medium tracking-wide whitespace-nowrap">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#C88F98]" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#D98C9E]/15 border border-[#D98C9E]/35 text-[#F6EFF1] text-[10px] font-medium tracking-wide whitespace-nowrap">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#D98C9E]" />
                 {dimConfig.width}×{dimConfig.height} · {dimConfig.label}
-              </span>
-              <span className="hidden md:inline text-white/50">
-                Drag to move · Corner handles to resize · Double-click text to edit
               </span>
             </div>
 
@@ -868,7 +848,7 @@ export function CarouselStudioPage({
                 onClick={toggleSafeZone}
                 className={`px-2 py-1 rounded-md border text-[11px] font-mono flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
                   showSafeZone
-                    ? 'border-[#3B82F6]/70 bg-[#3B82F6]/20 text-blue-200'
+                    ? 'border-[#D98C9E]/70 bg-[#D98C9E]/20 text-[#F6EFF1]'
                     : 'border-white/12 bg-white/5 text-white/60 hover:text-white'
                 }`}
               >
@@ -891,7 +871,7 @@ export function CarouselStudioPage({
                     onClick={() => setZoomLevel(z.value)}
                     className={`px-2 py-0.5 rounded transition-colors cursor-pointer whitespace-nowrap ${
                       zoomLevel === z.value
-                        ? 'bg-[#C88F98] text-[#120F10] font-semibold'
+                        ? 'bg-[#D98C9E] text-[#1A0B10] font-semibold'
                         : 'text-white/65 hover:text-white'
                     }`}
                   >
@@ -904,9 +884,9 @@ export function CarouselStudioPage({
 
           {/* Drag-and-drop desktop photo backdrop hint */}
           {(isDraggingImage || processingImage) && (
-            <div className="absolute inset-4 z-40 rounded-xl border-2 border-dashed border-[#C88F98] bg-[#120F10]/90 backdrop-blur-sm flex flex-col items-center justify-center gap-3 text-center p-6 pointer-events-none">
-              <Upload className="w-8 h-8 text-[#C88F98] animate-bounce" />
-              <p className="font-display text-xl text-[#F6EFF0]">
+            <div className="absolute inset-4 z-40 rounded-xl border-2 border-dashed border-[#D98C9E] bg-[#140F12]/90 backdrop-blur-sm flex flex-col items-center justify-center gap-3 text-center p-6 pointer-events-none">
+              <Upload className="w-8 h-8 text-[#D98C9E]" />
+              <p className="font-display text-xl text-[#F6EFF1]">
                 {processingImage
                   ? 'Applying background image...'
                   : 'Drop image to set slide background'}
@@ -925,7 +905,7 @@ export function CarouselStudioPage({
             return (
               <div
                 aria-label="Selected element quick actions"
-                className="absolute top-12 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 px-2 py-1 rounded-full border border-white/15 bg-[#120F10]/92 backdrop-blur-md shadow-xl text-[11px] font-mono text-white/85"
+                className="absolute top-12 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 px-2 py-1 rounded-full border border-white/15 bg-[#140F12]/92 backdrop-blur-md shadow-xl text-[11px] font-mono text-white/85"
               >
                 <span className="hidden sm:inline px-2 text-white/55 tabular-nums">
                   {Math.round(selectedEl.x)},{Math.round(selectedEl.y)} · {Math.round(selectedEl.width)}×{Math.round(selectedEl.height)}
@@ -940,7 +920,7 @@ export function CarouselStudioPage({
                   }
                   title="Center horizontally"
                   aria-label="Center horizontally"
-                  className="p-1.5 rounded-full hover:bg-white/10 hover:text-[#C88F98] transition-colors cursor-pointer"
+                  className="p-1.5 rounded-full hover:bg-white/10 hover:text-[#D98C9E] transition-colors cursor-pointer"
                 >
                   <AlignCenterVertical className="w-3.5 h-3.5" />
                 </button>
@@ -953,7 +933,7 @@ export function CarouselStudioPage({
                   }
                   title="Center vertically"
                   aria-label="Center vertically"
-                  className="p-1.5 rounded-full hover:bg-white/10 hover:text-[#C88F98] transition-colors cursor-pointer"
+                  className="p-1.5 rounded-full hover:bg-white/10 hover:text-[#D98C9E] transition-colors cursor-pointer"
                 >
                   <AlignCenterHorizontal className="w-3.5 h-3.5" />
                 </button>
@@ -962,7 +942,7 @@ export function CarouselStudioPage({
                   onClick={() => bringElementToFront(activeSlideIndex, selectedEl.id)}
                   title="Bring to front"
                   aria-label="Bring to front"
-                  className="p-1.5 rounded-full hover:bg-white/10 hover:text-[#C88F98] transition-colors cursor-pointer"
+                  className="p-1.5 rounded-full hover:bg-white/10 hover:text-[#D98C9E] transition-colors cursor-pointer"
                 >
                   <ArrowUpToLine className="w-3.5 h-3.5" />
                 </button>
@@ -971,7 +951,7 @@ export function CarouselStudioPage({
                   onClick={() => sendElementToBack(activeSlideIndex, selectedEl.id)}
                   title="Send to back"
                   aria-label="Send to back"
-                  className="p-1.5 rounded-full hover:bg-white/10 hover:text-[#C88F98] transition-colors cursor-pointer"
+                  className="p-1.5 rounded-full hover:bg-white/10 hover:text-[#D98C9E] transition-colors cursor-pointer"
                 >
                   <ArrowDownToLine className="w-3.5 h-3.5" />
                 </button>
@@ -984,7 +964,7 @@ export function CarouselStudioPage({
                   }}
                   title="Duplicate element (Ctrl+D)"
                   aria-label="Duplicate element"
-                  className="p-1.5 rounded-full hover:bg-white/10 hover:text-[#C88F98] transition-colors cursor-pointer"
+                  className="p-1.5 rounded-full hover:bg-white/10 hover:text-[#D98C9E] transition-colors cursor-pointer"
                 >
                   <Copy className="w-3.5 h-3.5" />
                 </button>
@@ -993,7 +973,7 @@ export function CarouselStudioPage({
                   onClick={() => setConfirmDeleteElementId(selectedEl.id)}
                   title="Delete element (Del)"
                   aria-label="Delete element"
-                  className="p-1.5 rounded-full hover:bg-red-500/20 text-white/75 hover:text-red-400 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-full hover:bg-[#D98C9E]/15 text-white/75 hover:text-[#D98C9E] transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -1009,7 +989,7 @@ export function CarouselStudioPage({
                 disabled={activeSlideIndex === 0}
                 onClick={() => setActiveSlideIndex(Math.max(0, activeSlideIndex - 1))}
                 aria-label="Previous slide"
-                className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-[#120F10]/85 text-white/80 hover:text-white border border-white/15 hover:border-[#C88F98] flex items-center justify-center shadow-lg disabled:opacity-20 disabled:cursor-not-allowed transition-all cursor-pointer"
+                className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-[#140F12]/85 text-white/80 hover:text-white border border-white/15 hover:border-[#D98C9E] flex items-center justify-center shadow-lg disabled:opacity-20 disabled:cursor-not-allowed transition-all cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
@@ -1020,7 +1000,7 @@ export function CarouselStudioPage({
                   setActiveSlideIndex(Math.min(slides.length - 1, activeSlideIndex + 1))
                 }
                 aria-label="Next slide"
-                className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-[#120F10]/85 text-white/80 hover:text-white border border-white/15 hover:border-[#C88F98] flex items-center justify-center shadow-lg disabled:opacity-20 disabled:cursor-not-allowed transition-all cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-[#140F12]/85 text-white/80 hover:text-white border border-white/15 hover:border-[#D98C9E] flex items-center justify-center shadow-lg disabled:opacity-20 disabled:cursor-not-allowed transition-all cursor-pointer"
               >
                 <ArrowRight className="w-4 h-4" />
               </button>
@@ -1039,12 +1019,12 @@ export function CarouselStudioPage({
             className="flex-1 overflow-auto flex items-center justify-center p-6 sm:p-10"
           >
             {loadingInitialDraft ? (
-              <div className="w-72 p-6 rounded-xl bg-[#241E20] border border-[#382C30] space-y-3">
+              <div className="w-72 p-6 rounded-xl bg-[#261C21] border border-[#3C2C32] space-y-3">
                 <LiterarySkeleton lines={6} />
               </div>
             ) : slides.length === 0 ? (
-              <div className="max-w-sm text-center space-y-4 p-8 rounded-xl border border-white/10 bg-[#141414]">
-                <p className="font-display text-lg text-[#F6EFF0]">
+              <div className="max-w-sm text-center space-y-4 p-8 rounded-xl border border-white/10 bg-[#140F12]">
+                <p className="font-display text-lg text-[#F6EFF1]">
                   No slides yet. Add your first slide to begin.
                 </p>
                 <Button
@@ -1088,15 +1068,15 @@ export function CarouselStudioPage({
             <button
               type="button"
               onClick={() => setMobileLeftOpen(true)}
-              className="pointer-events-auto px-3.5 py-2 rounded-full bg-[#120F10]/95 border border-white/15 text-white shadow-xl flex items-center gap-1.5 text-xs font-medium cursor-pointer"
+              className="pointer-events-auto px-3.5 py-2 rounded-full bg-[#140F12]/95 border border-white/15 text-white shadow-xl flex items-center gap-1.5 text-xs font-medium cursor-pointer"
             >
-              <Layers className="w-3.5 h-3.5 text-[#C88F98]" />
+              <Layers className="w-3.5 h-3.5 text-[#D98C9E]" />
               <span>Assets</span>
             </button>
             <button
               type="button"
               onClick={() => setMobileRightOpen(true)}
-              className="pointer-events-auto px-3.5 py-2 rounded-full bg-[#B07D85] text-white shadow-xl flex items-center gap-1.5 text-xs font-medium cursor-pointer"
+              className="pointer-events-auto px-3.5 py-2 rounded-full bg-[#D98C9E] text-[#1A0B10] shadow-xl flex items-center gap-1.5 text-xs font-medium cursor-pointer"
             >
               <Sliders className="w-3.5 h-3.5" />
               <span>Edit</span>
@@ -1104,7 +1084,7 @@ export function CarouselStudioPage({
           </div>
 
           {/* Keyboard shortcut hint strip */}
-          <div className="hidden lg:flex items-center justify-center gap-4 px-4 py-1.5 bg-[#0E0E0E]/80 border-t border-white/[0.06] shrink-0">
+          <div className="hidden lg:flex items-center justify-center gap-4 px-4 py-1.5 bg-[#140F12]/80 border-t border-white/[0.06] shrink-0">
             <span className="font-mono text-[10px] text-white/30 tracking-tight whitespace-nowrap">
               <span className="text-white/50">↑↓←→</span> nudge &nbsp;·&nbsp; <span className="text-white/50">Shift+↑↓←→</span> ×10 &nbsp;·&nbsp; <span className="text-white/50">Ctrl+D</span> duplicate &nbsp;·&nbsp; <span className="text-white/50">Del</span> delete &nbsp;·&nbsp; <span className="text-white/50">Esc</span> deselect
             </span>

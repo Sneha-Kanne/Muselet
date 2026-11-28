@@ -608,7 +608,7 @@ export function PublicReadingPage({ onNotify }: PublicReadingPageProps) {
               ref={articleBodyRef}
               onMouseUp={handleEvaluateSelection}
               onTouchEnd={handleEvaluateSelection}
-              className="whitespace-pre-wrap select-text selection:bg-[#B07D85]/35"
+              className="whitespace-pre-wrap select-text selection:bg-[#D98C9E]/35"
               style={{
                 fontFamily: theme.fontFamily,
                 fontSize: work.content_type === 'poem' ? '1.22rem' : '1.15rem',
@@ -667,8 +667,8 @@ export function PublicReadingPage({ onNotify }: PublicReadingPageProps) {
             top: selectionMenu.top,
             left: selectionMenu.left,
             transform: 'translate(-50%, -100%)',
-            backgroundColor: theme.isDark ? '#241D20' : '#1E1719',
-            color: '#F6EFF0',
+            backgroundColor: theme.isDark ? '#261C21' : '#1E1417',
+            color: '#F6EFF1',
           }}
           className="z-50 flex items-center gap-1 px-2 py-1 rounded-xl shadow-xl border border-white/10 max-w-[calc(100vw-24px)]"
         >
@@ -678,7 +678,7 @@ export function PublicReadingPage({ onNotify }: PublicReadingPageProps) {
             onClick={() => void handleSaveHighlight()}
             className="min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
           >
-            <Highlighter className="w-3.5 h-3.5 text-[#D6A2AA]" />
+            <Highlighter className="w-3.5 h-3.5 text-[#E3A2B1]" />
             <span>{savingHighlight ? 'Saving...' : 'Highlight'}</span>
           </button>
 
@@ -689,7 +689,7 @@ export function PublicReadingPage({ onNotify }: PublicReadingPageProps) {
             onClick={handleOpenQuoteCard}
             className="min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
           >
-            <Quote className="w-3.5 h-3.5 text-[#C88F98]" />
+            <Quote className="w-3.5 h-3.5 text-[#D98C9E]" />
             <span>Create Quote Card</span>
           </button>
         </div>

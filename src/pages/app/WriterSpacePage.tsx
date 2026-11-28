@@ -15,7 +15,7 @@ import {
   Palette,
   PenTool,
   Plus,
-  Sparkles,
+  Feather,
   Star,
   Trash2,
   Twitter,
@@ -541,7 +541,7 @@ export function WriterSpacePage({ onNotify }: WriterSpacePageProps) {
         dimension: carouselSettings.dimension,
         background: bg,
         textColor,
-        accentColor: '#B07D85',
+        accentColor: '#6E1F33',
         slides: JSON.parse(JSON.stringify(carouselSlides)) as Json,
         settings: JSON.parse(JSON.stringify(carouselSettings)) as Json,
       };
@@ -921,7 +921,7 @@ export function WriterSpacePage({ onNotify }: WriterSpacePageProps) {
 
           {sortedWorks.length === 0 ? (
             <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)]/30 p-10 text-center space-y-4">
-              <Sparkles className="w-6 h-6 text-[var(--accent-primary)] mx-auto" />
+              <Feather className="w-6 h-6 text-[var(--accent-primary)] mx-auto" />
               <div className="space-y-1">
                 <h4 className="font-display text-xl text-[var(--text-primary)]">
                   No published works yet
@@ -1168,7 +1168,7 @@ export function WriterSpacePage({ onNotify }: WriterSpacePageProps) {
                 const bg = typeof cfg.background === 'string' ? cfg.background : '#FBF8F6';
                 const textColor = typeof cfg.textColor === 'string' ? cfg.textColor : '#1E1719';
                 const accentColor =
-                  typeof cfg.accentColor === 'string' ? cfg.accentColor : '#B07D85';
+                  typeof cfg.accentColor === 'string' ? cfg.accentColor : '#6E1F33';
                 const confirmingDelete = confirmDeleteTemplateId === tpl.id;
 
                 return (

@@ -7,7 +7,7 @@ import {
   Music,
   Pause,
   Play,
-  Sparkles,
+  Feather,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -607,7 +607,7 @@ export function MoodMusicStudioPage({ onNotify }: MoodMusicStudioPageProps) {
                 })
               }
             >
-              {!generating ? <Sparkles className="w-4 h-4" /> : null}
+              {!generating ? <Feather className="w-4 h-4" /> : null}
               <span>
                 {generating ? 'Analyzing Mood...' : 'Recommend Songs & Captions'}
               </span>

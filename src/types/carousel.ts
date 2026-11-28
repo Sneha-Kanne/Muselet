@@ -1,4 +1,4 @@
-export type CarouselDimension = '1080x1350' | '1080x1080' | '1080x1920';
+export type CarouselDimension = '1080x1350' | '1080x1080' | '1080x1920' | 'custom';
 
 export type CarouselStylePresetId =
   | 'minimalist-poetry'
@@ -41,7 +41,57 @@ export type GraphicShapeId =
   | 'hand-arrow'
   | 'hand-underline'
   | 'music-spotify-code'
-  | 'music-note-badge';
+  | 'music-note-badge'
+  | 'divider-dots'
+  | 'divider-double'
+  | 'divider-ornament'
+  | 'divider-zigzag'
+  | 'divider-line-arrow'
+  | 'divider-brush'
+  | 'shape-ring'
+  | 'shape-pill'
+  | 'shape-triangle'
+  | 'shape-hexagon'
+  | 'shape-diamond'
+  | 'shape-heart'
+  | 'shape-plus'
+  | 'shape-burst'
+  | 'shape-arch'
+  | 'graphic-sparkle'
+  | 'graphic-asterism'
+  | 'graphic-flourish'
+  | 'graphic-sunburst'
+  | 'graphic-ink-splatter'
+  | 'graphic-page-mark'
+  | 'graphic-section-break'
+  | 'sticker-tag'
+  | 'sticker-pin'
+  | 'sticker-tape'
+  | 'sticker-ribbon'
+  | 'sticker-new'
+  | 'frame-simple'
+  | 'frame-double'
+  | 'frame-ornate'
+  | 'frame-rounded'
+  | 'frame-corners'
+  | 'shape-star'
+  | 'shape-seal'
+  | 'shape-bookmark'
+  | 'shape-ticket'
+  | 'shape-arrow-left'
+  | 'shape-arrow-right'
+  | 'shape-arrow-up'
+  | 'shape-arrow-down'
+  | 'shape-chevron'
+  | 'shape-chat'
+  | 'graphic-laurel'
+  | 'graphic-corner-flourish'
+  | 'graphic-double-rule'
+  | 'graphic-quote-dots'
+  | 'graphic-line-heart'
+  | 'graphic-dotted-grid'
+  | 'graphic-check'
+  | 'graphic-cross';
 
 export interface ElementStyles {
   fontSize?: number; // 12..72 UI scale (mapped smoothly to artboard)
@@ -164,6 +214,8 @@ export interface UploadedAsset {
 
 export interface CarouselSettings {
   dimension: CarouselDimension;
+  customWidth?: number; // used when dimension === 'custom'
+  customHeight?: number;
   presetId: CarouselStylePresetId;
   showSafeZone: boolean;
   draftTitle?: string;

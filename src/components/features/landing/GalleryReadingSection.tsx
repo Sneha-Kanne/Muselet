@@ -75,7 +75,7 @@ export function GalleryReadingSection({
                   className={cn(
                     'px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0',
                     filter === tab.id
-                      ? 'bg-[var(--accent-primary)] text-[#FAF6F5] dark:text-[#120F10] shadow-xs'
+                      ? 'bg-[var(--accent-primary)] text-[var(--accent-contrast)] shadow-xs'
                       : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
                   )}
                 >

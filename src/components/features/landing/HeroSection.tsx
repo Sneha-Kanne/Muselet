@@ -97,7 +97,7 @@ export function HeroSection({
               />
               <div className="pt-3 px-1 flex items-center justify-between gap-4 text-xs text-[var(--text-muted)]">
                 <span>Morning Desk · Folio 01</span>
-                <span>Rose Parchment &amp; Velvet Noir</span>
+                <span>Oxblood &amp; Parchment</span>
               </div>
             </div>
           </motion.div>

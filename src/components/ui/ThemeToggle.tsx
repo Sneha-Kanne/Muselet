@@ -15,23 +15,23 @@ export function ThemeToggle({ isDark, onToggle, className }: ThemeToggleProps) {
       onClick={onToggle}
       aria-label={
         isDark
-          ? 'Switch to Rose Parchment light mode'
-          : 'Switch to Velvet Noir dark mode'
+          ? 'Switch to Oxblood & Parchment light mode'
+          : 'Switch to Oxblood Noir dark mode'
       }
       className={cn(
-        'inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--bg-secondary)]/85 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-brand)]/45 transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer',
+        'inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--bg-secondary)]/85 text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer',
         className
       )}
     >
       {isDark ? (
         <>
-          <Sun className="w-3.5 h-3.5 text-[var(--accent-brand)]" strokeWidth={1.75} />
-          <span>Rose Parchment</span>
+          <Sun className="w-3.5 h-3.5 text-[var(--accent)]" strokeWidth={1.75} />
+          <span>Parchment</span>
         </>
       ) : (
         <>
-          <Moon className="w-3.5 h-3.5 text-[var(--accent-primary)]" strokeWidth={1.75} />
-          <span>Velvet Noir</span>
+          <Moon className="w-3.5 h-3.5 text-[var(--accent)]" strokeWidth={1.75} />
+          <span>Noir</span>
         </>
       )}
     </button>

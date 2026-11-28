@@ -117,7 +117,7 @@ export function SettingsPage({
             Studio Appearance
           </h2>
           <p className="text-xs text-[var(--text-secondary)]">
-            Switch between Rose Parchment light mode and Velvet Noir dark mode.
+            Switch between Parchment light mode and Noir dark mode.
           </p>
         </div>
         <div className="flex items-center gap-3">

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Copy, GripVertical, Plus, Trash2 } from 'lucide-react';
 import { CarouselSlideView } from './CarouselSlideView';
-import { DIMENSION_CONFIGS } from '@/src/lib/carousel/presets';
+import { DIMENSION_CONFIGS, getDimensionConfig } from '@/src/lib/carousel/presets';
 import { useCarouselStore } from '@/src/stores/useCarouselStore';
 
 export function CarouselFilmstrip() {
@@ -19,13 +19,13 @@ export function CarouselFilmstrip() {
   const [dragFromIndex, setDragFromIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
-  const dimConfig = DIMENSION_CONFIGS[settings.dimension];
+  const dimConfig = getDimensionConfig(settings.dimension, settings.customWidth, settings.customHeight);
   const thumbScale = Math.min(54 / dimConfig.width, 68 / dimConfig.height);
 
   return (
     <nav
       aria-label="Slide filmstrip"
-      className="w-full bg-[#121212] border-t border-white/10 px-3 py-2 flex items-center gap-2.5 overflow-x-auto select-none shrink-0"
+      className="w-full bg-[#140F12] border-t border-white/10 px-3 py-2 flex items-center gap-2.5 overflow-x-auto select-none shrink-0"
     >
       {slides.map((slide, idx) => {
         const isActive = idx === activeSlideIndex;
@@ -67,10 +67,10 @@ export function CarouselFilmstrip() {
             onClick={() => setActiveSlideIndex(idx)}
             className={`group shrink-0 flex items-center gap-1.5 p-1.5 rounded-lg border transition-all cursor-pointer ${
               isActive
-                ? 'border-[#3B82F6] bg-[#3B82F6]/15 ring-1 ring-[#3B82F6]/40'
+                ? 'border-[#D98C9E] bg-[#D98C9E]/15 ring-1 ring-[#D98C9E]/40'
                 : isDragOver
-                  ? 'border-[#C88F98] border-dashed bg-white/10'
-                  : 'border-white/10 bg-[#1C1C1C] hover:border-white/25'
+                  ? 'border-[#D98C9E] border-dashed bg-white/10'
+                  : 'border-white/10 bg-[#1C1519] hover:border-white/25'
             }`}
           >
             {/* Thumbnail */}
@@ -111,7 +111,7 @@ export function CarouselFilmstrip() {
                     type="button"
                     title="Delete slide"
                     onClick={() => deleteSlide(idx)}
-                    className="p-0.5 hover:text-red-400 cursor-pointer"
+                    className="p-0.5 hover:text-[#E3A2B1] cursor-pointer"
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>
@@ -126,9 +126,9 @@ export function CarouselFilmstrip() {
       <button
         type="button"
         onClick={() => addSlide(activeSlideIndex)}
-        className="shrink-0 h-[82px] px-3.5 rounded-lg border border-dashed border-white/20 hover:border-[#C88F98] bg-white/5 hover:bg-white/10 text-white/75 hover:text-white flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+        className="shrink-0 h-[82px] px-3.5 rounded-lg border border-dashed border-white/20 hover:border-[#D98C9E] bg-white/5 hover:bg-white/10 text-white/75 hover:text-white flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
       >
-        <Plus className="w-4 h-4 text-[#C88F98]" />
+        <Plus className="w-4 h-4 text-[#D98C9E]" />
         <span className="text-[10px] font-medium">Add Slide</span>
       </button>
     </nav>

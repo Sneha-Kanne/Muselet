@@ -41,15 +41,15 @@ export function CarouselGridOverview({
         ref={modalRef}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-6xl max-h-[90vh] bg-[#120F10] border border-[#2B2225] rounded-xl flex flex-col overflow-hidden shadow-2xl focus:outline-none"
+        className="w-full max-w-6xl max-h-[90vh] bg-[#140F12] border border-[#2B1F24] rounded-xl flex flex-col overflow-hidden shadow-2xl focus:outline-none"
       >
         {/* Modal Header */}
-        <header className="px-6 py-4 border-b border-[#2B2225] flex items-center justify-between">
+        <header className="px-6 py-4 border-b border-[#2B1F24] flex items-center justify-between">
           <div className="space-y-0.5">
-            <h2 className="font-display text-lg text-[#F6EFF0]">
+            <h2 className="font-display text-lg text-[#F6EFF1]">
               Carousel Grid Overview
             </h2>
-            <p className="text-xs text-[#97868A] font-mono">
+            <p className="text-xs text-[#98868C] font-mono">
               {slides.length} slides · Review editorial pacing and transitions
             </p>
           </div>
@@ -59,7 +59,7 @@ export function CarouselGridOverview({
               variant="outline"
               size="sm"
               onClick={() => addSlide(slides.length - 1)}
-              className="border-[#3E3135] text-[#D8C7CA] hover:bg-[#1E181A]"
+              className="border-[#3C2C32] text-[#C6B5BA] hover:bg-[#1C1519]"
             >
               <Plus className="w-3.5 h-3.5 mr-1" />
               <span>Add Slide</span>
@@ -68,7 +68,7 @@ export function CarouselGridOverview({
               type="button"
               onClick={onClose}
               aria-label="Close grid overview"
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-[#97868A] hover:text-[#F6EFF0] hover:bg-[#1E181A] transition-colors cursor-pointer"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-[#98868C] hover:text-[#F6EFF1] hover:bg-[#1C1519] transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -87,18 +87,18 @@ export function CarouselGridOverview({
                     setActiveSlideIndex(idx);
                     onClose();
                   }}
-                  className={`relative group rounded-lg p-2 transition-all cursor-pointer bg-[#1A1517] border ${
+                  className={`relative group rounded-lg p-2 transition-all cursor-pointer bg-[#1C1519] border ${
                     isActive
-                      ? 'border-[#C88F98] ring-2 ring-[#C88F98]/40 shadow-xl'
-                      : 'border-[#2B2225] hover:border-[#3E3135]'
+                      ? 'border-[#D98C9E] ring-2 ring-[#D98C9E]/40 shadow-xl'
+                      : 'border-[#2B1F24] hover:border-[#3C2C32]'
                   }`}
                 >
                   {/* Slide top badge strip */}
-                  <div className="flex items-center justify-between pb-2 px-1 text-xs text-[#97868A] font-mono">
-                    <span className="font-semibold text-[#D8C7CA]">
+                  <div className="flex items-center justify-between pb-2 px-1 text-xs text-[#98868C] font-mono">
+                    <span className="font-semibold text-[#C6B5BA]">
                       Slide 0{idx + 1}
                     </span>
-                    <span className="capitalize text-[10px] bg-[#241D20] px-1.5 py-0.5 rounded-xs">
+                    <span className="capitalize text-[10px] bg-[#261C21] px-1.5 py-0.5 rounded-xs">
                       {slide.type}
                     </span>
                   </div>
@@ -126,7 +126,7 @@ export function CarouselGridOverview({
                         setActiveSlideIndex(idx);
                         onClose();
                       }}
-                      className="text-[#B8AB9C] hover:text-white transition-colors"
+                      className="text-[#98868C] hover:text-white transition-colors"
                     >
                       {isActive ? 'Current Slide' : 'Jump to Slide'}
                     </button>
@@ -138,7 +138,7 @@ export function CarouselGridOverview({
                           e.stopPropagation();
                           duplicateSlide(idx);
                         }}
-                        className="p-1 text-[#8A7F75] hover:text-[#F2ECE4] transition-colors"
+                        className="p-1 text-[#98868C] hover:text-[#F6EFF1] transition-colors"
                       >
                         <Copy className="w-3.5 h-3.5" />
                       </button>
@@ -150,7 +150,7 @@ export function CarouselGridOverview({
                             e.stopPropagation();
                             deleteSlide(idx);
                           }}
-                          className="p-1 text-[#8A7F75] hover:text-red-400 transition-colors"
+                          className="p-1 text-[#98868C] hover:text-[#E3A2B1] transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

@@ -1,20 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
-import {
-  Bookmark,
-  BookmarkCheck,
-  BookOpen,
-  Check,
-  Copy,
-  ExternalLink,
-  Feather,
-  Film,
-  Loader2,
-  PenLine,
-  Sparkles,
-  Trash2,
-} from 'lucide-react';
+import { Bookmark, BookmarkCheck, BookOpen, Check, Copy, ExternalLink, Feather, Film, Loader2, PenLine, Trash2 } from 'lucide-react';
 import { SongRecommendationCard } from '@/src/components/features/mood/SongRecommendationCard';
 import { Button } from '@/src/components/ui/Button';
 import { LiterarySkeleton } from '@/src/components/ui/Skeleton';
@@ -434,7 +421,7 @@ export function InspirationStudioPage({
                 loading={isGenerating}
                 onClick={handleSurpriseMe}
               >
-                {!isGenerating ? <Sparkles className="w-4 h-4" /> : null}
+                {!isGenerating ? <Feather className="w-4 h-4" /> : null}
                 <span>Surprise Me</span>
               </Button>
               <Button

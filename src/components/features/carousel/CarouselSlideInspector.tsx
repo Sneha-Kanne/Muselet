@@ -25,7 +25,8 @@ import {
   Underline,
 } from 'lucide-react';
 import { SketchPicker } from 'react-color';
-import { DIMENSION_CONFIGS, INDIC_FONT_FALLBACK } from '@/src/lib/carousel/presets';
+import { DIMENSION_CONFIGS, getDimensionConfig, INDIC_FONT_FALLBACK } from '@/src/lib/carousel/presets';
+import { FONT_FAMILY_OPTIONS } from '@/src/lib/fonts';
 import { useCarouselStore } from '@/src/stores/useCarouselStore';
 import type {
   CarouselDimension,
@@ -38,14 +39,7 @@ interface CarouselSlideInspectorProps {
   onRequestDeleteElement?: (elementId: string) => void;
 }
 
-const FONT_FAMILIES = [
-  { label: 'Playfair Display', value: `"Playfair Display", Georgia, ${INDIC_FONT_FALLBACK}` },
-  { label: 'Cormorant Garamond', value: `"Cormorant Garamond", Georgia, ${INDIC_FONT_FALLBACK}` },
-  { label: 'Lora Literary', value: `"Lora", Georgia, ${INDIC_FONT_FALLBACK}` },
-  { label: 'Fraunces Display', value: `"Fraunces", Georgia, ${INDIC_FONT_FALLBACK}` },
-  { label: 'Plus Jakarta Sans', value: `"Plus Jakarta Sans", sans-serif, ${INDIC_FONT_FALLBACK}` },
-  { label: 'Noto Sans (Indic)', value: INDIC_FONT_FALLBACK },
-];
+const FONT_FAMILIES = FONT_FAMILY_OPTIONS;
 
 const QUICK_COLORS = [
   '#1E1719',
@@ -81,7 +75,7 @@ export function CarouselSlideInspector({
     sendElementToBack,
   } = useCarouselStore();
 
-  const dimConfig = DIMENSION_CONFIGS[settings.dimension];
+  const dimConfig = getDimensionConfig(settings.dimension, settings.customWidth, settings.customHeight);
 
   const [showColorPicker, setShowColorPicker] = useState(false);
   const replaceImgRef = useRef<HTMLInputElement | null>(null);
@@ -165,7 +159,7 @@ export function CarouselSlideInspector({
               }
               title="Delete element"
               aria-label="Delete element"
-              className="p-1.5 rounded-md hover:bg-red-500/10 text-[var(--text-muted)] hover:text-red-500 cursor-pointer"
+              className="p-1.5 rounded-md hover:bg-[var(--accent-subtle)] text-[var(--text-muted)] hover:text-[var(--accent-hover)] cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -375,7 +369,7 @@ export function CarouselSlideInspector({
                             }
                             aria-label="Delete layer"
                             title="Delete layer"
-                            className="p-1 rounded text-[var(--text-muted)] hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer shrink-0"
+                            className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--accent-hover)] opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer shrink-0"
                           >
                             <Trash2 className="w-3 h-3" />
                           </button>
@@ -956,3 +950,4 @@ export function CarouselSlideInspector({
     </aside>
   );
 }
+

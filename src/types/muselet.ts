@@ -20,7 +20,17 @@ export type DraftFontFamily =
   | 'Cormorant Garamond'
   | 'Lora'
   | 'Inter'
-  | 'Noto Sans';
+  | 'Noto Sans'
+  | 'Fraunces'
+  | 'Merriweather'
+  | 'Libre Baskerville'
+  | 'EB Garamond'
+  | 'Crimson Pro'
+  | 'DM Sans'
+  | 'Manrope'
+  | 'Space Grotesk'
+  | 'Lexend'
+  | 'JetBrains Mono';
 
 export type DraftFontWeight = 300 | 400 | 500 | 700;
 export type DraftFontSize = 14 | 16 | 18 | 20 | 24 | 28 | 32;

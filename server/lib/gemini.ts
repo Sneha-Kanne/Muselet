@@ -6,8 +6,9 @@ export interface GeminiGenerateOptions {
 }
 
 export const GEMINI_MODELS = [
-  'gemini-3.1-flash-lite',
-  'gemini-4-hydrogen',
+  'gemini-3.1-flash-lite', // fast, cheap primary
+  'gemini-2.5-flash-lite', // reliable fallback
+  'gemini-4-hydrogen', // last-resort
 ] as const;
 
 function getGeminiApiKey(): string {
@@ -101,6 +102,17 @@ function formatGeminiError(error: unknown, apiKey: string): {
   };
 }
 
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Transient conditions worth retrying on the same model before falling back:
+// rate limits, server overload (5xx), timeouts, network resets.
+function isTransient(status: number | undefined, message: string): boolean {
+  if (status === 429 || (status !== undefined && status >= 500)) return true;
+  return /RESOURCE_EXHAUSTED|rate limit|quota|overloaded|busy|503|502|504|fetch failed|ECONNRESET|ETIMEDOUT|timeout|aborted|network|UNAVAILABLE|INTERNAL|empty text/i.test(
+    message
+  );
+}
+
 async function callGeminiWithFallback(
   prompt: string,
   options: GeminiGenerateOptions & { jsonMode: boolean }
@@ -108,6 +120,10 @@ async function callGeminiWithFallback(
   const key = getGeminiApiKey();
   const ai = createGeminiClient(key);
   let lastError: Error | null = null;
+
+  // Attempt each model; retry transient failures with exponential backoff.
+  const MAX_ATTEMPTS_PER_MODEL = 3;
+  const BACKOFF_MS = [350, 900]; // short — user is waiting
 
   for (let i = 0; i < GEMINI_MODELS.length; i++) {
     const model = GEMINI_MODELS[i];
@@ -124,31 +140,50 @@ async function callGeminiWithFallback(
       config.thinkingConfig = { thinkingLevel: ThinkingLevel.LOW };
     }
 
-    try {
-      const response = await ai.models.generateContent({
-        model,
-        contents: prompt,
-        config: Object.keys(config).length > 0 ? config : undefined,
-      });
+    let modelAttempt = 0;
+    // eslint-disable-next-line no-constant-condition
+    while (true) {
+      try {
+        const response = await ai.models.generateContent({
+          model,
+          contents: prompt,
+          config: Object.keys(config).length > 0 ? config : undefined,
+        });
 
-      const text = response.text ?? '';
-      if (!text.trim()) {
-        throw new Error(`Gemini returned empty text for model "${model}".`);
+        const text = response.text ?? '';
+        if (!text.trim()) {
+          throw new Error(`Gemini returned empty text for model "${model}".`);
+        }
+
+        return { text, model };
+      } catch (error) {
+        const { err, status, shouldFallback } = formatGeminiError(error, key);
+        lastError = err;
+        modelAttempt += 1;
+
+        const transient = isTransient(status, err.message);
+
+        // 1) Retry same model on transient errors with backoff.
+        if (transient && modelAttempt < MAX_ATTEMPTS_PER_MODEL) {
+          const waitMs = BACKOFF_MS[Math.min(modelAttempt - 1, BACKOFF_MS.length - 1)];
+          console.info(
+            `[gemini] Transient error on "${model}" (${status ?? 'busy'}); retrying in ${waitMs}ms (attempt ${modelAttempt}/${MAX_ATTEMPTS_PER_MODEL}).`
+          );
+          await sleep(waitMs);
+          continue;
+        }
+
+        // 2) Fall back to next model.
+        if (hasMoreModels && (shouldFallback || transient)) {
+          console.info(
+            `[gemini] Switching from "${model}" to fallback model (${status ?? 'busy'}).`
+          );
+          break; // out of retry loop -> next model
+        }
+
+        // 3) Give up.
+        throw err;
       }
-
-      return { text, model };
-    } catch (error) {
-      const { err, status, shouldFallback } = formatGeminiError(error, key);
-      lastError = err;
-
-      if (hasMoreModels && shouldFallback) {
-        console.info(
-          `[gemini] Switching from "${model}" to fallback model (${status ?? 'busy'}).`
-        );
-        continue;
-      }
-
-      throw err;
     }
   }
 

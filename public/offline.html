@@ -7,6 +7,26 @@
     <style>
       :root {
         color-scheme: light dark;
+        /* Oxblood & Parchment */
+        --bg: #FBF8F6;
+        --surface: #F4EDE9;
+        --text: #1E1417;
+        --muted: #554349;
+        --border: #E7DCD7;
+        --accent: #6E1F33;
+        --accent-text: #FDF8F7;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          /* Oxblood Noir */
+          --bg: #140F12;
+          --surface: #1C1519;
+          --text: #F6EFF1;
+          --muted: #C6B5BA;
+          --border: #2B1F24;
+          --accent: #D98C9E;
+          --accent-text: #1A0B10;
+        }
       }
       body {
         margin: 0;
@@ -14,34 +34,17 @@
         display: grid;
         place-items: center;
         padding: 24px;
-        background: #FBF8F6;
-        color: #1E1719;
+        background: var(--bg);
+        color: var(--text);
         font-family: Georgia, serif;
-      }
-      @media (prefers-color-scheme: dark) {
-        body {
-          background: #120F10;
-          color: #F6EFF0;
-        }
-        .card {
-          border-color: #2B2225;
-          background: #1A1517;
-        }
-        .muted {
-          color: #C6B7BA;
-        }
-        button {
-          background: #C88F98;
-          color: #120F10;
-        }
       }
       .card {
         max-width: 440px;
         width: 100%;
         padding: 36px 28px;
-        border: 1px solid #E6D9D5;
+        border: 1px solid var(--border);
         border-radius: 16px;
-        background: #F4ECE9;
+        background: var(--surface);
         text-align: center;
       }
       svg {
@@ -52,6 +55,7 @@
         margin: 0 0 12px;
         font-size: 28px;
         font-weight: 500;
+        letter-spacing: -0.01em;
       }
       p {
         margin: 0 0 24px;
@@ -59,7 +63,7 @@
         font-size: 15px;
       }
       .muted {
-        color: #594A4E;
+        color: var(--muted);
       }
       button {
         border: 0;
@@ -68,8 +72,8 @@
         font-size: 14px;
         font-family: -apple-system, BlinkMacSystemFont, sans-serif;
         font-weight: 600;
-        background: #945862;
-        color: #FBF8F6;
+        background: var(--accent);
+        color: var(--accent-text);
         cursor: pointer;
       }
     </style>
@@ -77,8 +81,8 @@
   <body>
     <main class="card">
       <svg width="36" height="36" viewBox="0 0 100 100" fill="none" aria-hidden="true">
-        <path d="M 19 82 C 17 58, 20 32, 26 20 C 34 26, 44 40, 50 49 L 50 60 C 42 49, 35 36, 29 31 C 25 45, 25 66, 27 82 C 24 84, 20 84, 19 82 Z" fill="#B07D85"/>
-        <path d="M 50 49 C 56 40, 66 26, 74 20 C 80 32, 83 58, 81 82 C 80 84, 76 84, 73 82 C 75 66, 75 45, 71 31 C 65 36, 58 49, 50 60 Z" fill="#B07D85"/>
+        <path d="M 19 82 C 17 58, 20 32, 26 20 C 34 26, 44 40, 50 49 L 50 60 C 42 49, 35 36, 29 31 C 25 45, 25 66, 27 82 C 24 84, 20 84, 19 82 Z" fill="var(--accent)"/>
+        <path d="M 50 49 C 56 40, 66 26, 74 20 C 80 32, 83 58, 81 82 C 80 84, 76 84, 73 82 C 75 66, 75 45, 71 31 C 65 36, 58 49, 50 60 Z" fill="var(--accent)"/>
       </svg>
       <h1>You are offline</h1>
       <p class="muted">

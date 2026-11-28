@@ -150,17 +150,16 @@ export const CAROUSEL_PRESETS: readonly CarouselStylePreset[] = [
   },
 ];
 
-export const DIMENSION_CONFIGS: Record<
-  CarouselDimension,
-  {
-    label: string;
-    aspectRatio: string;
-    ratioNum: number;
-    width: number;
-    height: number;
-    tag: string;
-  }
-> = {
+export interface DimensionConfig {
+  label: string;
+  aspectRatio: string;
+  ratioNum: number;
+  width: number;
+  height: number;
+  tag: string;
+}
+
+export const DIMENSION_CONFIGS: Record<CarouselDimension, DimensionConfig> = {
   '1080x1350': {
     label: '4:5 Portrait',
     aspectRatio: '4/5',
@@ -185,4 +184,40 @@ export const DIMENSION_CONFIGS: Record<
     height: 1920,
     tag: 'Stories & Reels',
   },
+  custom: {
+    label: 'Custom',
+    aspectRatio: '1/1',
+    ratioNum: 1,
+    width: 1080,
+    height: 1350,
+    tag: 'Custom canvas size',
+  },
 };
+
+export const MIN_CANVAS_PX = 240;
+export const MAX_CANVAS_PX = 4000;
+
+function clampPx(n: number, fallback: number): number {
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(MIN_CANVAS_PX, Math.min(MAX_CANVAS_PX, Math.round(n)));
+}
+
+export function getDimensionConfig(
+  dimension: CarouselDimension,
+  customWidth?: number,
+  customHeight?: number
+): DimensionConfig {
+  if (dimension === 'custom') {
+    const width = clampPx(customWidth ?? 1080, 1080);
+    const height = clampPx(customHeight ?? 1350, 1350);
+    return {
+      label: 'Custom',
+      aspectRatio: width + '/' + height,
+      ratioNum: width / height,
+      width,
+      height,
+      tag: width + ' × ' + height + ' px',
+    };
+  }
+  return DIMENSION_CONFIGS[dimension];
+}

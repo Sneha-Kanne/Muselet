@@ -1,7 +1,7 @@
 import React, { useMemo, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { Globe, Heart, Lock, Palette, Plus, Sparkles, User } from 'lucide-react';
+import { Globe, Heart, Lock, Palette, Plus, Feather, User } from 'lucide-react';
 import { Button } from '@/src/components/ui/Button';
 import { LiterarySkeleton } from '@/src/components/ui/Skeleton';
 import { useAuth } from '@/src/hooks/useAuth';
@@ -395,7 +395,7 @@ export function TemplateGalleryPage({ onNotify }: TemplateGalleryPageProps) {
     const config = (template.config as Record<string, unknown>) || {};
     const bg = (config.background as string) || '#FAF7F2';
     const txt = (config.textColor as string) || '#1F1B16';
-    const accent = (config.accentColor as string) || '#B07D85';
+    const accent = (config.accentColor as string) || '#6E1F33';
     const isLiked = likedTemplateIds.has(template.id);
     const categoryLabel = formatTemplateCategoryLabel(template.category);
     const creatorName = getCreatorName(template);
@@ -642,7 +642,7 @@ export function TemplateGalleryPage({ onNotify }: TemplateGalleryPageProps) {
             {filteredCommunityTemplates.length === 0 ? (
               <div className="border border-[var(--border)] bg-[var(--bg-secondary)]/35 rounded-xl p-12 text-center space-y-4 shadow-sm">
                 <div className="mx-auto w-12 h-12 rounded-full border border-[var(--border)] bg-[var(--bg-primary)] flex items-center justify-center text-[var(--text-muted)]">
-                  <Sparkles className="w-5 h-5" strokeWidth={1.5} />
+                  <Feather className="w-5 h-5" strokeWidth={1.5} />
                 </div>
                 <h3 className="font-display text-xl text-[var(--text-primary)]">
                   No community templates found in {activeCategory}

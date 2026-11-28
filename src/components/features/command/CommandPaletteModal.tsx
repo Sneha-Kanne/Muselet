@@ -212,14 +212,14 @@ export function CommandPaletteModal({
       {
         id: 'action-toggle-theme',
         section: 'Actions',
-        label: isDark ? 'Switch to Rose Parchment Mode' : 'Switch to Velvet Noir Mode',
-        subtitle: 'Toggle Rose Parchment (Light) & Velvet Noir (Dark) themes',
+        label: isDark ? 'Switch to Parchment Mode' : 'Switch to Noir Mode',
+        subtitle: 'Toggle Parchment (light) & Noir (dark) themes',
         keywords: 'toggle dark mode light theme appearance color rose velvet',
         icon: isDark ? Sun : Moon,
         onSelect: () => {
           onToggleTheme();
           onClose();
-          onNotify(isDark ? 'Switched to Rose Parchment' : 'Switched to Velvet Noir');
+          onNotify(isDark ? 'Switched to Parchment' : 'Switched to Noir');
         },
       },
       {

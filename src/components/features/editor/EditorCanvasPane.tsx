@@ -1,18 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import {
-  ArrowLeft,
-  BarChart3,
-  Check,
-  Download,
-  Feather,
-  History,
-  Maximize2,
-  Minimize2,
-  PanelLeft,
-  Save,
-  Send,
-  Sparkles,
-} from 'lucide-react';
+import { ArrowLeft, BarChart3, Check, Download, Feather, History, Maximize2, Minimize2, PanelLeft, Save, Send } from 'lucide-react';
 import { EditorFormattingToolbar } from '@/src/components/features/editor/EditorFormattingToolbar';
 import { Button } from '@/src/components/ui/Button';
 import {
@@ -347,7 +334,7 @@ export function EditorCanvasPane({
               onClick={onDesignCarousel}
               className="border-[var(--accent-terracotta)]/40 text-[var(--accent-terracotta)] hover:bg-[var(--accent-terracotta)]/10"
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <Feather className="w-3.5 h-3.5" />
               <span>Design as Carousel</span>
             </Button>
 
@@ -381,7 +368,7 @@ export function EditorCanvasPane({
           className={cn(
             'rounded-xl border px-6 py-8 md:px-10 md:py-10 space-y-6 transition-colors duration-200',
             isPaperDark
-              ? 'border-[#342C2F] shadow-lg'
+              ? 'border-[var(--border-strong)] shadow-lg'
               : 'border-[var(--border)] shadow-xs'
           )}
         >

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Rnd } from 'react-rnd';
 import { GraphicElementSvg } from '@/src/components/features/carousel/GraphicElementSvg';
-import { DIMENSION_CONFIGS, INDIC_FONT_FALLBACK } from '@/src/lib/carousel/presets';
+import { getDimensionConfig, INDIC_FONT_FALLBACK } from '@/src/lib/carousel/presets';
 import { normalizeSlideForCanva } from '@/src/lib/carousel/templates';
 import type {
   CarouselCanvasElement,
@@ -46,7 +46,7 @@ const RESIZE_HANDLE_BOX: React.CSSProperties = {
   height: '22px',
   borderRadius: '9999px',
   backgroundColor: '#FFFFFF',
-  border: '3px solid #3B82F6',
+  border: '3px solid #D98C9E',
   boxShadow: '0 2px 6px rgba(0,0,0,0.35)',
 };
 
@@ -72,7 +72,7 @@ export const CarouselSlideView = React.forwardRef<HTMLDivElement, CarouselSlideV
     ref
   ) => {
     const slide = normalizeSlideForCanva(rawSlide);
-    const dimConfig = DIMENSION_CONFIGS[dimension];
+    const dimConfig = getDimensionConfig(dimension, settings?.customWidth, settings?.customHeight);
     const width = dimConfig.width;
     const height = dimConfig.height;
 
@@ -294,11 +294,11 @@ export const CarouselSlideView = React.forwardRef<HTMLDivElement, CarouselSlideV
                 left: '10%',
                 right: '10%',
                 bottom: '10%',
-                border: '2px dashed rgba(59, 130, 246, 0.55)',
+                border: '2px dashed rgba(217, 140, 158, 0.55)',
                 borderRadius: '8px',
               }}
             >
-              <span className="absolute top-2 left-3 text-[16px] tracking-wider font-mono text-[#3B82F6] uppercase">
+              <span className="absolute top-2 left-3 text-[16px] tracking-wider font-mono text-[#D98C9E] uppercase">
                 Safe Zone
               </span>
             </div>
@@ -313,8 +313,8 @@ export const CarouselSlideView = React.forwardRef<HTMLDivElement, CarouselSlideV
               style={{
                 left: `${width / 2}px`,
                 width: '2px',
-                backgroundColor: '#EC4899',
-                boxShadow: '0 0 8px rgba(236, 72, 153, 0.45)',
+                backgroundColor: '#D98C9E',
+                boxShadow: '0 0 8px rgba(217, 140, 158, 0.45)',
               }}
             />
           )}
@@ -326,8 +326,8 @@ export const CarouselSlideView = React.forwardRef<HTMLDivElement, CarouselSlideV
               style={{
                 top: `${height / 2}px`,
                 height: '2px',
-                backgroundColor: '#EC4899',
-                boxShadow: '0 0 8px rgba(236, 72, 153, 0.45)',
+                backgroundColor: '#D98C9E',
+                boxShadow: '0 0 8px rgba(217, 140, 158, 0.45)',
               }}
             />
           )}
@@ -456,8 +456,8 @@ export const CarouselSlideView = React.forwardRef<HTMLDivElement, CarouselSlideV
                     data-export-ignore="true"
                     className={`no-export absolute inset-0 pointer-events-none transition-opacity ${
                       isSelected
-                        ? 'border-[3px] border-[#3B82F6] opacity-100'
-                        : 'border-2 border-dashed border-[#3B82F6]/45 opacity-0 group-hover:opacity-100'
+                        ? 'border-[3px] border-[#D98C9E] opacity-100'
+                        : 'border-2 border-dashed border-[#D98C9E]/45 opacity-0 group-hover:opacity-100'
                     }`}
                   />
                 </div>

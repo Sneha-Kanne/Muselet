@@ -1,4 +1,4 @@
-import { DIMENSION_CONFIGS } from '@/src/lib/carousel/presets';
+import { getDimensionConfig } from '@/src/lib/carousel/presets';
 import type { CarouselDimension } from '@/src/types/carousel';
 
 export interface ExportProgress {
@@ -11,6 +11,8 @@ export interface ExportOptions {
   quality?: 1 | 2 | 3;
   format?: 'png' | 'jpeg';
   includeSafeZone?: boolean;
+  customWidth?: number;
+  customHeight?: number;
 }
 
 export function getExportPixelRatio(quality: 1 | 2 | 3 = 2): number {
@@ -117,7 +119,7 @@ export async function renderNodeToImageDataUrl(
   await ensureFontsLoaded();
   await ensureImagesLoaded(node);
   const { toPng, toJpeg } = await import('html-to-image');
-  const dim = DIMENSION_CONFIGS[dimension];
+  const dim = getDimensionConfig(dimension, options.customWidth, options.customHeight);
   const format = options.format ?? 'png';
   const pixelRatio = getExportPixelRatio(options.quality ?? 2);
   const includeSafeZone = Boolean(options.includeSafeZone);
@@ -213,7 +215,7 @@ export async function exportSlidesPdf(
 ): Promise<void> {
   await ensureFontsLoaded();
   const { jsPDF } = await import('jspdf');
-  const dim = DIMENSION_CONFIGS[dimension];
+  const dim = getDimensionConfig(dimension, options.customWidth, options.customHeight);
   const cleanTitle = sanitizeExportFilename(title, 'carousel');
 
   // Always render PDF pages as lossless high-res PNG (>= 2x) with the exact same
@@ -325,8 +327,9 @@ export async function generateQrTransferUrl(textOrUrl: string): Promise<string> 
     width: 280,
     margin: 2,
     color: {
-      dark: '#120F10',
+      dark: '#140F12',
       light: '#FBF8F6',
     },
   });
 }
+

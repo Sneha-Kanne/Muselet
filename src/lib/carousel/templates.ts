@@ -660,7 +660,159 @@ export const CAROUSEL_TEMPLATES: readonly CarouselTemplateConfig[] = [
       },
     ],
   },
-];
+
+  //
+  // -------------------------------------------------------------------
+  // OXBLOOD EXPANSION — hand-crafted single-hue templates
+  // -------------------------------------------------------------------
+  {
+    id: 'oxblood-editorial',
+    name: 'Oxblood Editorial',
+    category: 'Essay',
+    description: 'Warm parchment, deep oxblood ink, Fraunces display. A classic journal spread.',
+    accentColor: '#6E1F33',
+    background: { type: 'color', value: '#FBF8F6' },
+    hasPaperGrain: true,
+    elements: [
+      { type: 'text', content: 'MUSELET JOURNAL · ESSAY', x: 110, y: 120, width: 860, height: 54,
+        styles: { fontSize: 13, fontFamily: `"JetBrains Mono", monospace`, color: '#6E1F33', textAlign: 'left', letterSpacing: 0.14, zIndex: 2 } },
+      { type: 'graphic', graphicId: 'divider-ornament', x: 320, y: 210, width: 440, height: 56,
+        styles: { color: '#6E1F33', opacity: 0.9, zIndex: 2 } },
+      { type: 'text', content: 'On the Weight of Small Things', x: 110, y: 320, width: 860, height: 200,
+        styles: { fontSize: 54, fontFamily: `"Fraunces", Georgia, ${INDIC_FONT_FALLBACK}`, color: '#1E1417', textAlign: 'left', lineHeight: 1.1, zIndex: 3 } },
+      { type: 'text', content: 'Some sentences arrive quietly and stay.', x: 110, y: 560, width: 820, height: 90,
+        styles: { fontSize: 26, fontFamily: `"Cormorant Garamond", Georgia, ${INDIC_FONT_FALLBACK}`, color: '#554349', textAlign: 'left', lineHeight: 1.4, zIndex: 3 } },
+      { type: 'text', content: 'ESSAY · 4 MIN READ', x: 110, y: 1180, width: 860, height: 54,
+        styles: { fontSize: 13, fontFamily: `"JetBrains Mono", monospace`, color: '#6F5C62', textAlign: 'left', letterSpacing: 0.1, zIndex: 2 } },
+    ],
+  },
+  {
+    id: 'oxblood-noir-poem',
+    name: 'Oxblood Noir Poem',
+    category: 'Poetry',
+    description: 'Deep oxblood noir with luminous blush accent and generous serif.',
+    accentColor: '#D98C9E',
+    background: { type: 'color', value: '#140F12' },
+    hasPaperGrain: true,
+    elements: [
+      { type: 'text', content: 'A POEM', x: 110, y: 140, width: 860, height: 54,
+        styles: { fontSize: 13, fontFamily: `"JetBrains Mono", monospace`, color: '#D98C9E', textAlign: 'center', letterSpacing: 0.16, zIndex: 2 } },
+      { type: 'graphic', graphicId: 'graphic-sparkle', x: 470, y: 250, width: 140, height: 140,
+        styles: { color: '#D98C9E', opacity: 0.9, zIndex: 2 } },
+      { type: 'text', content: 'What the dark\nknows before\nthe first word', x: 110, y: 460, width: 860, height: 320,
+        styles: { fontSize: 52, fontFamily: `"Fraunces", Georgia, ${INDIC_FONT_FALLBACK}`, color: '#F6EFF1', textAlign: 'center', lineHeight: 1.18, zIndex: 3 } },
+      { type: 'graphic', graphicId: 'divider-dots', x: 320, y: 880, width: 440, height: 40,
+        styles: { color: '#D98C9E', opacity: 0.9, zIndex: 2 } },
+      { type: 'text', content: '@yourname', x: 110, y: 1180, width: 860, height: 54,
+        styles: { fontSize: 13, fontFamily: `"JetBrains Mono", monospace`, color: '#98868C', textAlign: 'center', letterSpacing: 0.1, zIndex: 2 } },
+    ],
+  },
+  {
+    id: 'minimal-airy',
+    name: 'Minimal Airy',
+    category: 'Minimal',
+    description: 'Lots of breathing room, single accent, hairline frame.',
+    accentColor: '#6E1F33',
+    background: { type: 'color', value: '#FFFFFF' },
+    elements: [
+      { type: 'graphic', graphicId: 'frame-corners', x: 60, y: 60, width: 960, height: 1230,
+        styles: { color: '#6E1F33', opacity: 0.5, zIndex: 1 } },
+      { type: 'text', content: 'less', x: 160, y: 460, width: 760, height: 200,
+        styles: { fontSize: 120, fontFamily: `"Fraunces", Georgia, ${INDIC_FONT_FALLBACK}`, color: '#1E1417', textAlign: 'center', lineHeight: 1, zIndex: 3 } },
+      { type: 'text', content: 'more', x: 160, y: 680, width: 760, height: 120,
+        styles: { fontSize: 56, fontFamily: `"Fraunces", Georgia, ${INDIC_FONT_FALLBACK}`, color: '#6E1F33', textAlign: 'center', lineHeight: 1, zIndex: 3 } },
+    ],
+  },
+  {
+    id: 'framed-poem',
+    name: 'Framed Poem',
+    category: 'Poetry',
+    description: 'Ornate frame, centered literary type, parchment.',
+    accentColor: '#6E1F33',
+    background: { type: 'color', value: '#FBF8F6' },
+    hasPaperGrain: true,
+    elements: [
+      { type: 'graphic', graphicId: 'frame-ornate', x: 90, y: 120, width: 900, height: 1110,
+        styles: { color: '#6E1F33', opacity: 0.85, zIndex: 1 } },
+      { type: 'text', content: 'A SHORT POEM', x: 200, y: 300, width: 680, height: 54,
+        styles: { fontSize: 13, fontFamily: `"JetBrains Mono", monospace`, color: '#6E1F33', textAlign: 'center', letterSpacing: 0.14, zIndex: 2 } },
+      { type: 'text', content: 'between a thought\nand a feeling,\na story begins', x: 200, y: 480, width: 680, height: 300,
+        styles: { fontSize: 44, fontFamily: `"Cormorant Garamond", Georgia, ${INDIC_FONT_FALLBACK}`, color: '#1E1417', textAlign: 'center', lineHeight: 1.3, zIndex: 3 } },
+      { type: 'text', content: '— MUSELET', x: 200, y: 980, width: 680, height: 54,
+        styles: { fontSize: 14, fontFamily: `"JetBrains Mono", monospace`, color: '#6F5C62', textAlign: 'center', letterSpacing: 0.12, zIndex: 2 } },
+    ],
+  },
+  {
+    id: 'pull-quote',
+    name: 'Pull Quote',
+    category: 'Quote',
+    description: 'One big quotation mark, centered serif, accent.',
+    accentColor: '#6E1F33',
+    background: { type: 'color', value: '#FBF8F6' },
+    elements: [
+      { type: 'graphic', graphicId: 'graphic-quotes', x: 90, y: 180, width: 220, height: 170,
+        styles: { color: '#6E1F33', opacity: 0.55, zIndex: 1 } },
+      { type: 'text', content: 'The page is patient.\nSo are you.', x: 160, y: 420, width: 760, height: 300,
+        styles: { fontSize: 60, fontFamily: `"Fraunces", Georgia, ${INDIC_FONT_FALLBACK}`, color: '#1E1417', textAlign: 'center', lineHeight: 1.2, zIndex: 3 } },
+      { type: 'graphic', graphicId: 'divider-rule', x: 440, y: 800, width: 200, height: 40,
+        styles: { color: '#6E1F33', opacity: 0.9, zIndex: 2 } },
+      { type: 'text', content: 'author name', x: 160, y: 860, width: 760, height: 54,
+        styles: { fontSize: 18, fontFamily: `"Cormorant Garamond", Georgia, ${INDIC_FONT_FALLBACK}`, color: '#554349', textAlign: 'center', zIndex: 2 } },
+    ],
+  },
+  {
+    id: 'sticker-collage',
+    name: 'Sticker Collage',
+    category: 'Celebration',
+    description: 'Playful pin, tape, tag, ribbon stickers on warm paper.',
+    accentColor: '#6E1F33',
+    background: { type: 'color', value: '#F4EDE9' },
+    elements: [
+      { type: 'graphic', graphicId: 'sticker-tape', x: 120, y: 90, width: 300, height: 90,
+        styles: { color: '#D98C9E', opacity: 0.85, zIndex: 4 } },
+      { type: 'graphic', graphicId: 'sticker-new', x: 700, y: 140, width: 180, height: 110,
+        styles: { color: '#6E1F33', zIndex: 4 } },
+      { type: 'text', content: 'NEW\nCHAPTER', x: 140, y: 320, width: 800, height: 320,
+        styles: { fontSize: 96, fontFamily: `"Fraunces", Georgia, ${INDIC_FONT_FALLBACK}`, color: '#1E1417', textAlign: 'left', lineHeight: 1.02, zIndex: 3 } },
+      { type: 'graphic', graphicId: 'sticker-pin', x: 760, y: 760, width: 150, height: 170,
+        styles: { color: '#6E1F33', zIndex: 4 } },
+      { type: 'graphic', graphicId: 'sticker-tag', x: 120, y: 1040, width: 240, height: 150,
+        styles: { color: '#6E1F33', zIndex: 4 } },
+    ],
+  },
+  {
+    id: 'sunburst',
+    name: 'Sunburst',
+    category: 'Celebration',
+    description: 'Radiant sunburst behind bold centered type.',
+    accentColor: '#6E1F33',
+    background: { type: 'color', value: '#FBF8F6' },
+    elements: [
+      { type: 'graphic', graphicId: 'graphic-sunburst', x: 220, y: 240, width: 640, height: 640,
+        styles: { color: '#6E1F33', opacity: 0.18, zIndex: 1 } },
+      { type: 'text', content: 'you got this', x: 140, y: 560, width: 800, height: 200,
+        styles: { fontSize: 72, fontFamily: `"Fraunces", Georgia, ${INDIC_FONT_FALLBACK}`, color: '#1E1417', textAlign: 'center', lineHeight: 1.1, zIndex: 3 } },
+    ],
+  },
+  {
+    id: 'sectioned-essay',
+    name: 'Sectioned Essay',
+    category: 'Essay',
+    description: 'Asterism section breaks, Lora body, hanging kicker.',
+    accentColor: '#6E1F33',
+    background: { type: 'color', value: '#FBF8F6' },
+    hasPaperGrain: true,
+    elements: [
+      { type: 'text', content: 'SECTION ONE', x: 110, y: 130, width: 860, height: 54,
+        styles: { fontSize: 13, fontFamily: `"JetBrains Mono", monospace`, color: '#6E1F33', textAlign: 'left', letterSpacing: 0.14, zIndex: 2 } },
+      { type: 'text', content: 'Notes on Beginnings', x: 110, y: 230, width: 860, height: 130,
+        styles: { fontSize: 46, fontFamily: `"Fraunces", Georgia, ${INDIC_FONT_FALLBACK}`, color: '#1E1417', textAlign: 'left', lineHeight: 1.12, zIndex: 3 } },
+      { type: 'graphic', graphicId: 'graphic-section-break', x: 420, y: 420, width: 240, height: 80,
+        styles: { color: '#6E1F33', opacity: 0.9, zIndex: 2 } },
+      { type: 'text', content: 'Every draft is a conversation with a blank page.', x: 110, y: 560, width: 860, height: 300,
+        styles: { fontSize: 24, fontFamily: `"Lora", Georgia, ${INDIC_FONT_FALLBACK}`, color: '#554349', textAlign: 'left', lineHeight: 1.6, zIndex: 3 } },
+    ],
+  }];
 
 export function instantiateTemplateElements(
   templateElements: ReadonlyArray<Omit<CarouselCanvasElement, 'id'>>,
@@ -684,9 +836,9 @@ export function buildElementsFromSlideCopy(params: {
 }): CarouselCanvasElement[] {
   const { role, title, text, authorHandle = '@muselet', theme = 'light' } = params;
   const isDark = theme === 'dark';
-  const primaryText = isDark ? '#F5EFE6' : '#1E1719';
-  const accentText = isDark ? '#C88F98' : '#945862';
-  const mutedText = isDark ? '#A89E90' : '#6A5B5F';
+  const primaryText = isDark ? '#F6EFF1' : '#1E1417';
+  const accentText = isDark ? '#D98C9E' : '#6E1F33';
+  const mutedText = isDark ? '#98868C' : '#6F5C62';
 
   const stamp = Date.now();
   const rand = Math.random().toString(36).slice(2, 5);

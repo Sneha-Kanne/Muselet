@@ -125,6 +125,53 @@ export function CarouselSettingsModal({
                 }
               )}
             </div>
+
+            {/* Custom canvas size */}
+            <div className="mt-2 p-3 rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)]/30 space-y-2">
+              <button
+                type="button"
+                onClick={() => setDimension('custom')}
+                className={`w-full p-2 rounded-lg border text-left transition-all cursor-pointer ${
+                  settings.dimension === 'custom'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-brand)]/12 text-[var(--text-primary)] ring-1 ring-[var(--accent-brand)]/30'
+                    : 'border-[var(--border)] bg-[var(--bg-secondary)]/30 text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                }`}
+              >
+                <p className="text-xs font-medium">Custom size</p>
+                <p className="text-[10px] font-mono text-[var(--text-muted)]">
+                  {settings.customWidth ?? 1080} × {settings.customHeight ?? 1350} px
+                </p>
+              </button>
+
+              {settings.dimension === 'custom' && (
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="space-y-1 block">
+                    <span className="text-[10px] text-[var(--text-muted)] block">Width (px)</span>
+                    <input
+                      type="number"
+                      min={240}
+                      max={4000}
+                      step={10}
+                      value={settings.customWidth ?? 1080}
+                      onChange={(e) => updateSettings({ customWidth: Math.max(240, Math.min(4000, Number(e.target.value) || 1080)), dimension: 'custom' })}
+                      className="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--bg-primary)] text-xs font-mono text-[var(--text-primary)]"
+                    />
+                  </label>
+                  <label className="space-y-1 block">
+                    <span className="text-[10px] text-[var(--text-muted)] block">Height (px)</span>
+                    <input
+                      type="number"
+                      min={240}
+                      max={4000}
+                      step={10}
+                      value={settings.customHeight ?? 1350}
+                      onChange={(e) => updateSettings({ customHeight: Math.max(240, Math.min(4000, Number(e.target.value) || 1350)), dimension: 'custom' })}
+                      className="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--bg-primary)] text-xs font-mono text-[var(--text-primary)]"
+                    />
+                  </label>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Export Quality */}

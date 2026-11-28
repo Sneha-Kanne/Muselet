@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Globe, Lock, Link2, Sparkles, Volume2, X } from 'lucide-react';
+import { Globe, Lock, Link2, Feather, Volume2, X } from 'lucide-react';
 import { Button } from '@/src/components/ui/Button';
 import { useModalFocusTrap } from '@/src/hooks/useModalFocusTrap';
 import { AMBIENT_TRACKS } from '@/src/lib/audio/ambientTracks';
@@ -386,7 +386,7 @@ export function PublishWorkModal({
                 htmlFor="publish-theme"
                 className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)]"
               >
-                <Sparkles className="w-3.5 h-3.5 text-[var(--accent-terracotta)]" />
+                <Feather className="w-3.5 h-3.5 text-[var(--accent-terracotta)]" />
                 <span>Reading Theme</span>
               </label>
               <select

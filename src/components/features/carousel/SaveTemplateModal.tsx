@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Globe, Image as ImageIcon, Loader2, Lock, RefreshCw, Sparkles, X } from 'lucide-react';
+import { Globe, Image as ImageIcon, Loader2, Lock, RefreshCw, Feather, X } from 'lucide-react';
 import { Button } from '@/src/components/ui/Button';
 import { useAuth } from '@/src/hooks/useAuth';
 import { useModalFocusTrap } from '@/src/hooks/useModalFocusTrap';
@@ -353,7 +353,7 @@ export function SaveTemplateModal({
               loading={saving}
               disabled={!name.trim() || generatingPreview}
             >
-              {!saving ? <Sparkles className="w-3.5 h-3.5" /> : null}
+              {!saving ? <Feather className="w-3.5 h-3.5" /> : null}
               <span>{saving ? 'Saving Template...' : 'Save Template'}</span>
             </Button>
           </footer>

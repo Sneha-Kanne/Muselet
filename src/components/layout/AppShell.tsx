@@ -482,7 +482,7 @@ export function AppShell({
               type="button"
               onClick={onToggleTheme}
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              title={isDark ? 'Rose Parchment (light)' : 'Velvet Noir (dark)'}
+              title={isDark ? 'Parchment (light)' : 'Noir (dark)'}
               className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-md border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
             >
               {isDark ? (

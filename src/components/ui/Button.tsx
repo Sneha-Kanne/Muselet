@@ -14,15 +14,15 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-[var(--accent-primary)] text-[#FAF6F5] dark:text-[#120F10] hover:bg-[var(--accent-primary-hover)] border border-transparent shadow-sm shadow-[var(--accent-primary)]/20 active:shadow-none',
+    'bg-[var(--accent)] text-[var(--accent-contrast)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-active)] border border-transparent shadow-[var(--shadow-xs)] active:shadow-none',
   secondary:
-    'bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border)] hover:border-[var(--border-strong)] shadow-2xs active:shadow-none',
+    'bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border)] hover:border-[var(--border-strong)] shadow-[var(--shadow-xs)] active:shadow-none',
   outline:
-    'bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]/85 border border-[var(--border-strong)] hover:border-[var(--accent-primary)]/50',
+    'bg-transparent text-[var(--text-primary)] hover:bg-[var(--accent-subtle)] border border-[var(--border-strong)] hover:border-[var(--accent-border)]',
   ghost:
-    'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]/75 border border-transparent',
+    'bg-transparent text-[var(--text-secondary)] hover:text-[var(--accent)] hover:bg-[var(--accent-subtle)] border border-transparent',
   destructive:
-    'bg-transparent text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 border border-red-200 dark:border-red-900/50 hover:border-red-400 dark:hover:border-red-700',
+    'bg-[var(--accent-subtle)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] border border-[var(--accent-border)] hover:border-[var(--accent)]',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {

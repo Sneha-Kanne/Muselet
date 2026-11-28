@@ -498,7 +498,7 @@ export function PublishFromReadingModal({
                   type="button"
                   onClick={() => setSpotifyTrack(null)}
                   aria-label="Remove attached soundtrack"
-                  className="p-1.5 rounded text-[var(--text-muted)] hover:text-red-500 cursor-pointer"
+                  className="p-1.5 rounded text-[var(--text-muted)] hover:text-[var(--accent-hover)] cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>

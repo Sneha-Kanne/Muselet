@@ -78,7 +78,7 @@ export function FinalCtaAndFooter({
 
           <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[var(--text-muted)]">
             <p>© {new Date().getFullYear()} Muselet. Crafted for literary creators.</p>
-            <p>Rose Parchment &amp; Velvet Noir · Fraunces · Lora · Plus Jakarta Sans · Indic Ready</p>
+            <p>Oxblood &amp; Parchment · Fraunces · Lora · Plus Jakarta Sans · Indic Ready</p>
           </div>
         </div>
       </footer>
