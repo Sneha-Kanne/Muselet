@@ -1,9 +1,5 @@
 # Muselet
 
-<p align="center">
-  <img src="public/logo.svg" alt="Muselet Logo" width="110" />
-</p>
-
 <h3 align="center">Where words find their way into the world.</h3>
 
 <p align="center">
