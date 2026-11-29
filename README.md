@@ -1,8 +1,8 @@
 # Muselet
 
-<h3 align="center">Where words find their way into the world.</h3>
+<h3 align="left">Where words find their way into the world.</h3>
 
-<p align="center">
+<p align="left">
   A literary creation and publishing platform for writing, AI-assisted inspiration, visual storytelling, and sharing creative work.
 </p>
 
