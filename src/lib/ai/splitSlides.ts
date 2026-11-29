@@ -19,14 +19,14 @@ export const SplitSlidesRequestSchema = z.object({
 });
 
 const SlideItemSchema = z.object({
-  type: z.enum(['cover', 'content', 'closing', 'signature']),
-  text: z.string().trim(),
+  type: z.enum(['cover', 'content', 'closing', 'signature']).catch('content'),
+  text: z.string().trim().min(1).catch(''),
   title: z.string().trim().optional(),
-  layout: z.enum(['centered', 'left', 'justified', 'poetry-stanza']).default('poetry-stanza'),
+  layout: z.enum(['centered', 'left', 'justified', 'poetry-stanza']).default('poetry-stanza').catch('poetry-stanza'),
 });
 
 export const SplitSlidesResponseSchema = z.object({
-  slides: z.array(SlideItemSchema).min(2).max(15),
+  slides: z.array(SlideItemSchema).min(1).max(20),
 });
 
 export function localHeuristicSplit(params: SplitSlidesRequest): SplitSlidesResponse {

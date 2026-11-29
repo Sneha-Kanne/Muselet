@@ -6,8 +6,10 @@ import { z as z4 } from "zod";
 // server/lib/gemini.ts
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 var GEMINI_MODELS = [
-  "gemini-3.1-flash-lite",
-  "gemini-4-hydrogen"
+  "gemini-3.5-flash-lite",
+  // fastest available
+  "gemini-3.1-flash-lite"
+  // reliable fallback
 ];
 function getGeminiApiKey() {
   const key = process.env.GEMINI_API_KEY?.trim();
@@ -73,15 +75,24 @@ function formatGeminiError(error, apiKey) {
     shouldFallback
   };
 }
+var sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+function isTransient(status, message) {
+  if (status === 429 || status !== void 0 && status >= 500) return true;
+  return /RESOURCE_EXHAUSTED|rate limit|quota|overloaded|busy|503|502|504|fetch failed|ECONNRESET|ETIMEDOUT|timeout|aborted|network|UNAVAILABLE|INTERNAL|empty text/i.test(
+    message
+  );
+}
 async function callGeminiWithFallback(prompt, options) {
   const key = getGeminiApiKey();
   const ai = createGeminiClient(key);
   let lastError = null;
+  const MAX_ATTEMPTS_PER_MODEL = 3;
+  const BACKOFF_MS = [350, 900];
   for (let i = 0; i < GEMINI_MODELS.length; i++) {
     const model = GEMINI_MODELS[i];
     const hasMoreModels = i < GEMINI_MODELS.length - 1;
     const config = {};
-    if (!model.startsWith("gemini-4-") && options.temperature !== void 0) {
+    if (options.temperature !== void 0) {
       config.temperature = options.temperature;
     }
     if (options.jsonMode) {
@@ -90,27 +101,40 @@ async function callGeminiWithFallback(prompt, options) {
     if (options.fast) {
       config.thinkingConfig = { thinkingLevel: ThinkingLevel.LOW };
     }
-    try {
-      const response = await ai.models.generateContent({
-        model,
-        contents: prompt,
-        config: Object.keys(config).length > 0 ? config : void 0
-      });
-      const text = response.text ?? "";
-      if (!text.trim()) {
-        throw new Error(`Gemini returned empty text for model "${model}".`);
+    let modelAttempt = 0;
+    while (true) {
+      try {
+        const response = await ai.models.generateContent({
+          model,
+          contents: prompt,
+          config: Object.keys(config).length > 0 ? config : void 0
+        });
+        const text = response.text ?? "";
+        if (!text.trim()) {
+          throw new Error(`Gemini returned empty text for model "${model}".`);
+        }
+        return { text, model };
+      } catch (error) {
+        const { err, status, shouldFallback } = formatGeminiError(error, key);
+        lastError = err;
+        modelAttempt += 1;
+        const transient = isTransient(status, err.message);
+        if (transient && modelAttempt < MAX_ATTEMPTS_PER_MODEL) {
+          const waitMs = BACKOFF_MS[Math.min(modelAttempt - 1, BACKOFF_MS.length - 1)];
+          console.info(
+            `[gemini] Transient error on "${model}" (${status ?? "busy"}); retrying in ${waitMs}ms (attempt ${modelAttempt}/${MAX_ATTEMPTS_PER_MODEL}).`
+          );
+          await sleep(waitMs);
+          continue;
+        }
+        if (hasMoreModels && (shouldFallback || transient)) {
+          console.info(
+            `[gemini] Switching from "${model}" to fallback model (${status ?? "busy"}).`
+          );
+          break;
+        }
+        throw err;
       }
-      return { text, model };
-    } catch (error) {
-      const { err, status, shouldFallback } = formatGeminiError(error, key);
-      lastError = err;
-      if (hasMoreModels && shouldFallback) {
-        console.info(
-          `[gemini] Switching from "${model}" to fallback model (${status ?? "busy"}).`
-        );
-        continue;
-      }
-      throw err;
     }
   }
   throw lastError ?? new Error("All Gemini fallback models failed.");
@@ -321,22 +345,22 @@ var RawSongSchema = z.object({
   reason: z.string().trim().min(1)
 });
 var InspirationResponseSchema = z.object({
-  writing_prompts: z.array(z.string().trim().min(1)).min(1),
+  writing_prompts: z.array(z.string().trim().min(1)).min(1).catch(["A quiet image to begin from."]),
   character_ideas: z.array(
     z.object({
-      name: z.string().trim().min(1),
-      trait: z.string().trim().min(1),
-      conflict: z.string().trim().min(1),
+      name: z.string().trim().min(1).catch("A young writer"),
+      trait: z.string().trim().min(1).catch("observant and quietly brave"),
+      conflict: z.string().trim().min(1).catch("wants to speak but fears being heard"),
       backstory: z.string().trim().nullish().transform((v) => v || void 0)
     })
-  ).min(1),
+  ).min(1).catch([{ name: "A young writer", trait: "observant and quietly brave", conflict: "wants to speak but fears being heard", backstory: void 0 }]),
   mood_palette: z.object({
-    colors: z.array(HexColorSchema).min(1),
-    description: z.string().trim().min(1)
+    colors: z.array(HexColorSchema).min(1).catch(["#8C624A", "#C9A9A6", "#E8DCC4", "#2A2420"]),
+    description: z.string().trim().min(1).catch("Warm, quiet, and a little wistful.")
   }),
-  book_recommendations: z.array(RawBookSchema).nullish().transform((v) => v ?? []),
-  movie_recommendations: z.array(RawMovieSchema).nullish().transform((v) => v ?? []),
-  song_recommendations: z.array(RawSongSchema).nullish().transform((v) => v ?? [])
+  book_recommendations: z.array(RawBookSchema).nullish().transform((v) => v ?? []).catch([]),
+  movie_recommendations: z.array(RawMovieSchema).nullish().transform((v) => v ?? []).catch([]),
+  song_recommendations: z.array(RawSongSchema).nullish().transform((v) => v ?? []).catch([])
 });
 async function generateInspiration(seed, category) {
   const prompt = `Act as a literary and cinema expert. The user provided the seed: '${seed}' in the category: '${category}'.
@@ -364,16 +388,29 @@ Requirements:
 CRITICAL:
 - NEVER invent fake book titles, fake authors, fake movies, or placeholder character names. Every book, film, and song MUST be a real work you are confident exists.
 - For songs, include the exact 22-character Spotify track ID only if you are certain it is authentic; otherwise omit spotify_id.`;
-  const rawJson = await generateJSON(prompt, { temperature: 0.75 });
-  const parsed = InspirationResponseSchema.parse(rawJson);
-  const book_recommendations = parsed.book_recommendations.map((book) => ({
+  let parsed;
+  let lastError;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const rawJson = await generateJSON(prompt, { temperature: 0.75 });
+      parsed = InspirationResponseSchema.parse(rawJson);
+      break;
+    } catch (err) {
+      lastError = err;
+      if (attempt === 1) {
+        throw err instanceof Error ? err : new Error("Unable to generate inspiration right now. Please try again.");
+      }
+    }
+  }
+  const resolvedParsed = parsed;
+  const book_recommendations = resolvedParsed.book_recommendations.map((book) => ({
     title: book.title,
     author: book.author,
     genre: book.genre,
     reason: book.reason,
     goodreads_url: sanitizeGoodreadsUrl(book.goodreads_url, book.title, book.author)
   }));
-  const movie_recommendations = parsed.movie_recommendations.map((movie) => ({
+  const movie_recommendations = resolvedParsed.movie_recommendations.map((movie) => ({
     title: movie.title,
     director: movie.director,
     year: movie.year,
@@ -381,11 +418,11 @@ CRITICAL:
     reason: movie.reason,
     imdb_url: sanitizeImdbUrl(movie.imdb_url, movie.title)
   }));
-  const song_recommendations = await enrichSongRecommendations(parsed.song_recommendations);
+  const song_recommendations = await enrichSongRecommendations(resolvedParsed.song_recommendations);
   return {
-    writing_prompts: parsed.writing_prompts,
-    character_ideas: parsed.character_ideas,
-    mood_palette: parsed.mood_palette,
+    writing_prompts: resolvedParsed.writing_prompts,
+    character_ideas: resolvedParsed.character_ideas,
+    mood_palette: resolvedParsed.mood_palette,
     book_recommendations,
     movie_recommendations,
     song_recommendations
@@ -400,11 +437,11 @@ var AnalyzeRequestSchema = z2.object({
   content_type: z2.string().trim().max(40).optional()
 });
 var WritingAnalysisResponseSchema = z2.object({
-  emotional_tone: z2.string().trim().min(1),
-  primary_themes: z2.array(z2.string().trim().min(1)).min(1).max(8),
-  imagery: z2.array(z2.string().trim().min(1)).min(1).max(8),
-  memorable_lines: z2.array(z2.string().trim().min(1)).min(1).max(5),
-  constructive_feedback: z2.string().trim().min(1)
+  emotional_tone: z2.string().trim().min(1).catch("Reflective and quietly resonant"),
+  primary_themes: z2.array(z2.string().trim().min(1)).min(1).max(8).catch(["Memory", "Time"]),
+  imagery: z2.array(z2.string().trim().min(1)).min(1).max(8).catch(["Rain", "Light"]),
+  memorable_lines: z2.array(z2.string().trim().min(1)).max(5).catch([]),
+  constructive_feedback: z2.string().trim().min(1).catch("A gentle, evocative piece\u2014consider deepening one image to anchor the emotion.")
 });
 var MoodCaptionsRequestSchema = z2.object({
   text: z2.string().trim().max(2e4).optional(),
@@ -442,9 +479,9 @@ var RawSongSchema2 = z2.object({
   reason: z2.string().trim().optional().nullable()
 });
 var MoodCaptionsResponseSchema = z2.object({
-  mood: z2.string().trim().min(1),
-  mood_tags: z2.array(z2.string().trim().min(1)).min(2).max(6),
-  songs: z2.array(RawSongSchema2).min(4).max(10),
+  mood: z2.string().trim().min(1).catch("Quiet & Reflective"),
+  mood_tags: z2.array(z2.string().trim().min(1)).min(1).max(6).catch(["Reflective", "Quiet"]),
+  songs: z2.array(RawSongSchema2).min(1).max(10).catch([]),
   captions: z2.object({
     short_minimalist: z2.string().trim().min(1),
     reflective_long: z2.string().trim().min(1),
@@ -469,8 +506,16 @@ async function analyzeWriting(content, title, contentType) {
     "--- TEXT ---",
     content
   ].filter(Boolean).join("\n");
-  const rawJson = await generateJSON(prompt, { temperature: 0.4 });
-  return WritingAnalysisResponseSchema.parse(rawJson);
+  let lastError;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const rawJson = await generateJSON(prompt, { temperature: 0.4 });
+      return WritingAnalysisResponseSchema.parse(rawJson);
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error("Unable to analyze this draft right now. Please try again.");
 }
 async function generateMoodCaptions(params) {
   const userTextParts = [];
@@ -513,23 +558,36 @@ CRITICAL:
 - Recommend 6 to 8 songs total.
 - Choose songs that genuinely match the mood and have high viral potential on TikTok/Reels.
 - The spotify_search_url must be properly URL-encoded.`;
-  const rawJson = await generateJSON(moodPrompt, { temperature: 0.6 });
-  const parsed = MoodCaptionsResponseSchema.parse(rawJson);
-  const songs = await enrichSongRecommendations(parsed.songs);
-  const fallbackTone = parsed.mood || params.tone || "Quiet & Reflective";
-  const captions = parsed.captions ?? {
+  let parsed;
+  let lastError;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const rawJson = await generateJSON(moodPrompt, { temperature: 0.6 });
+      parsed = MoodCaptionsResponseSchema.parse(rawJson);
+      break;
+    } catch (err) {
+      lastError = err;
+      if (attempt === 1) {
+        throw err instanceof Error ? err : new Error("Unable to generate mood recommendations right now. Please try again.");
+      }
+    }
+  }
+  const resolvedParsed = parsed;
+  const songs = await enrichSongRecommendations(resolvedParsed.songs);
+  const fallbackTone = resolvedParsed.mood || params.tone || "Quiet & Reflective";
+  const captions = resolvedParsed.captions ?? {
     short_minimalist: `Held in a ${fallbackTone.toLowerCase()} stillness.`,
     reflective_long: `Written inside a ${fallbackTone.toLowerCase()} hour\u2014words meant to be read slowly, with a quiet soundtrack nearby.`,
     aesthetic_abstract: `Ink on paper,
 quiet weather outside the glass.`
   };
-  const hashtags = parsed.hashtags && parsed.hashtags.length > 0 ? parsed.hashtags : ["#muselet", "#literary", "#poetrycommunity", "#amwriting", "#slowreading"];
+  const hashtags = resolvedParsed.hashtags && resolvedParsed.hashtags.length > 0 ? resolvedParsed.hashtags : ["#muselet", "#literary", "#poetrycommunity", "#amwriting", "#slowreading"];
   return {
-    mood: parsed.mood,
-    mood_tags: parsed.mood_tags.slice(0, 4),
+    mood: resolvedParsed.mood,
+    mood_tags: resolvedParsed.mood_tags.slice(0, 4),
     captions,
     hashtags,
-    recommended_track: parsed.recommended_track,
+    recommended_track: resolvedParsed.recommended_track,
     songs
   };
 }
@@ -544,13 +602,13 @@ var SplitSlidesRequestSchema = z3.object({
   authorHandle: z3.string().trim().max(60).optional()
 });
 var SlideItemSchema = z3.object({
-  type: z3.enum(["cover", "content", "closing", "signature"]),
-  text: z3.string().trim(),
+  type: z3.enum(["cover", "content", "closing", "signature"]).catch("content"),
+  text: z3.string().trim().min(1).catch(""),
   title: z3.string().trim().optional(),
-  layout: z3.enum(["centered", "left", "justified", "poetry-stanza"]).default("poetry-stanza")
+  layout: z3.enum(["centered", "left", "justified", "poetry-stanza"]).default("poetry-stanza").catch("poetry-stanza")
 });
 var SplitSlidesResponseSchema = z3.object({
-  slides: z3.array(SlideItemSchema).min(2).max(15)
+  slides: z3.array(SlideItemSchema).min(1).max(20)
 });
 function localHeuristicSplit(params) {
   const title = params.title?.trim() || "Untitled";

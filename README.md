@@ -20,6 +20,8 @@ It provides a writing editor for managing drafts, AI-powered tools for generatin
 
 The application also includes mood-based music recommendations, ambient soundscapes, a template gallery, writer profiles, collections, and analytics for published works.
 
+---
+
 ## Features
 
 ### 1. Writing Studio
@@ -343,7 +345,20 @@ VITE_SUPABASE_URL=https://your-project-id.supabase.co
 VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
+The server also accepts an optional `PORT` environment variable. If it is not set, the server listens on port `3000`.
+
 These variables correspond to the entries in the repository's `.env.example` file.
+
+The `.env.example` file also contains optional variables:
+
+```env
+SUPABASE_SERVICE_ROLE_KEY=
+SPOTIFY_CLIENT_ID=
+SPOTIFY_CLIENT_SECRET=
+```
+
+- `SUPABASE_SERVICE_ROLE_KEY` is used for server-side page-view recording. The server falls back to the Supabase anonymous key when it is not supplied.
+- `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` are present in `.env.example` but are not referenced by the current application code.
 
 **Environment variable descriptions:**
 
@@ -353,8 +368,10 @@ These variables correspond to the entries in the repository's `.env.example` fil
 | `APP_URL` | Application URL. |
 | `VITE_SUPABASE_URL` | Supabase project URL. |
 | `VITE_SUPABASE_ANON_KEY` | Supabase client key. |
-
-For server-side page-view recording, `SUPABASE_SERVICE_ROLE_KEY` can also be configured. The server implementation falls back to the Supabase anonymous key when a service-role key is not supplied.
+| `PORT` | Optional HTTP port for the Express server. Defaults to `3000`. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Optional server-side key for page-view recording. |
+| `SPOTIFY_CLIENT_ID` | Optional placeholder present in `.env.example`; not used by current code. |
+| `SPOTIFY_CLIENT_SECRET` | Optional placeholder present in `.env.example`; not used by current code. |
 
 Do not expose service-role credentials in frontend code or commit secret keys to the repository.
 
@@ -392,7 +409,7 @@ The schema defines the application's tables for:
 
 The schema also creates the `carousel-assets` and `template-previews` storage buckets with their associated storage policies.
 
-**Additional storage configuration:** The onboarding and profile functionality also references an `avatars` storage bucket. This bucket is not created by the supplied SQL schema and must be configured separately if avatar uploads are required.
+Avatar uploads used by onboarding and Writer Space are stored in the `carousel-assets` bucket under an `avatars/` path prefix; no separate `avatars` bucket is created by the supplied SQL schema.
 
 ### 6. Start the Development Server
 
@@ -419,9 +436,12 @@ The following commands are defined in `package.json`.
 | `npm install` | Installs project dependencies. |
 | `npm run dev` | Starts the development server. |
 | `npm run build` | Builds the frontend (Vite) **and** the Express API bundle (`api/index.js`). |
-| `npm start` | Starts the Express server. |
+| `npm run build:api` | Builds only the Express API bundle (`api/index.js`). |
+| `npm start` | Starts the Express server in production mode using the built `dist` output. |
 | `npm run preview` | Runs Vite's production build preview. |
 | `npm run lint` | Runs TypeScript type checking using `tsc --noEmit`. |
+| `npm test` | Runs the Vitest test suite. |
+| `npm run test:watch` | Runs Vitest in watch mode. |
 | `npm run clean` | Removes the `dist` directory and `server.js` if present. |
 
 ### Production Build
@@ -483,8 +503,11 @@ The server also implements:
 | `/studio/carousel/:draftId` | Carousel Studio for a Draft |
 | `/studio/mood` | Mood & Music Studio |
 | `/templates` | Template Gallery |
+| `/gallery` | Redirects to Template Gallery |
 | `/reading` | Reading Pages |
+| `/reading-pages` | Reading Pages (alias) |
 | `/space` | Writer Space |
+| `/writer-space` | Writer Space (alias) |
 | `/analytics` | Creator Analytics |
 | `/settings` | Settings |
 | `/read/:username/:slug` | Public Reading Page |
@@ -529,7 +552,7 @@ The main database tables are:
 
 The application uses a literary visual design with typography-focused layouts, paper-inspired surfaces, and light and dark appearance modes.
 
-The theme toggle supports the following appearances:
+The application theme toggle supports the following appearances:
 
 - Parchment
 - Oxblood Noir
@@ -537,6 +560,34 @@ The theme toggle supports the following appearances:
 The application also includes reusable interface components, animated transitions, loading states, notifications, a command palette, and keyboard shortcuts.
 
 ---
+
+## Testing
+
+The project uses Vitest with React Testing Library.
+
+Run the test suite:
+
+```bash
+npm test
+```
+
+Run tests in watch mode:
+
+```bash
+npm run test:watch
+```
+
+Run TypeScript type checking:
+
+```bash
+npm run lint
+```
+
+---
+
+## License
+
+This project is licensed under the MIT License. See `LICENSE` for details.
 
 <p align="center">
   <strong>Muselet</strong>

@@ -6,9 +6,8 @@ export interface GeminiGenerateOptions {
 }
 
 export const GEMINI_MODELS = [
-  'gemini-3.1-flash-lite', // fast, cheap primary
-  'gemini-2.5-flash-lite', // reliable fallback
-  'gemini-4-hydrogen', // last-resort
+  'gemini-3.5-flash-lite', // fastest available
+  'gemini-3.1-flash-lite', // reliable fallback
 ] as const;
 
 function getGeminiApiKey(): string {
@@ -130,7 +129,7 @@ async function callGeminiWithFallback(
     const hasMoreModels = i < GEMINI_MODELS.length - 1;
 
     const config: GenerateContentConfig = {};
-    if (!model.startsWith('gemini-4-') && options.temperature !== undefined) {
+    if (options.temperature !== undefined) {
       config.temperature = options.temperature;
     }
     if (options.jsonMode) {

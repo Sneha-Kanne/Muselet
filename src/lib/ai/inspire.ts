@@ -78,24 +78,25 @@ const RawSongSchema = z.object({
 });
 
 export const InspirationResponseSchema = z.object({
-  writing_prompts: z.array(z.string().trim().min(1)).min(1),
+  writing_prompts: z.array(z.string().trim().min(1)).min(1).catch(['A quiet image to begin from.']),
   character_ideas: z
     .array(
       z.object({
-        name: z.string().trim().min(1),
-        trait: z.string().trim().min(1),
-        conflict: z.string().trim().min(1),
+        name: z.string().trim().min(1).catch('A young writer'),
+        trait: z.string().trim().min(1).catch('observant and quietly brave'),
+        conflict: z.string().trim().min(1).catch('wants to speak but fears being heard'),
         backstory: z.string().trim().nullish().transform((v) => v || undefined),
       })
     )
-    .min(1),
+    .min(1)
+    .catch([{ name: 'A young writer', trait: 'observant and quietly brave', conflict: 'wants to speak but fears being heard', backstory: undefined }]),
   mood_palette: z.object({
-    colors: z.array(HexColorSchema).min(1),
-    description: z.string().trim().min(1),
+    colors: z.array(HexColorSchema).min(1).catch(['#8C624A', '#C9A9A6', '#E8DCC4', '#2A2420']),
+    description: z.string().trim().min(1).catch('Warm, quiet, and a little wistful.'),
   }),
-  book_recommendations: z.array(RawBookSchema).nullish().transform((v) => v ?? []),
-  movie_recommendations: z.array(RawMovieSchema).nullish().transform((v) => v ?? []),
-  song_recommendations: z.array(RawSongSchema).nullish().transform((v) => v ?? []),
+  book_recommendations: z.array(RawBookSchema).nullish().transform((v) => v ?? []).catch([]),
+  movie_recommendations: z.array(RawMovieSchema).nullish().transform((v) => v ?? []).catch([]),
+  song_recommendations: z.array(RawSongSchema).nullish().transform((v) => v ?? []).catch([]),
 });
 
 export async function generateInspiration(
@@ -128,10 +129,26 @@ CRITICAL:
 - NEVER invent fake book titles, fake authors, fake movies, or placeholder character names. Every book, film, and song MUST be a real work you are confident exists.
 - For songs, include the exact 22-character Spotify track ID only if you are certain it is authentic; otherwise omit spotify_id.`;
 
-  const rawJson = await generateJSON<unknown>(prompt, { temperature: 0.75 });
-  const parsed = InspirationResponseSchema.parse(rawJson);
+  let parsed: z.infer<typeof InspirationResponseSchema>;
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const rawJson = await generateJSON<unknown>(prompt, { temperature: 0.75 });
+      parsed = InspirationResponseSchema.parse(rawJson);
+      break;
+    } catch (err) {
+      lastError = err;
+      if (attempt === 1) {
+        throw err instanceof Error
+          ? err
+          : new Error('Unable to generate inspiration right now. Please try again.');
+      }
+    }
+  }
+  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  const resolvedParsed = parsed!;
 
-  const book_recommendations = parsed.book_recommendations.map((book) => ({
+  const book_recommendations = resolvedParsed.book_recommendations.map((book) => ({
     title: book.title,
     author: book.author,
     genre: book.genre,
@@ -139,7 +156,7 @@ CRITICAL:
     goodreads_url: sanitizeGoodreadsUrl(book.goodreads_url, book.title, book.author),
   }));
 
-  const movie_recommendations = parsed.movie_recommendations.map((movie) => ({
+  const movie_recommendations = resolvedParsed.movie_recommendations.map((movie) => ({
     title: movie.title,
     director: movie.director,
     year: movie.year,
@@ -148,12 +165,12 @@ CRITICAL:
     imdb_url: sanitizeImdbUrl(movie.imdb_url, movie.title),
   }));
 
-  const song_recommendations = await enrichSongRecommendations(parsed.song_recommendations);
+  const song_recommendations = await enrichSongRecommendations(resolvedParsed.song_recommendations);
 
   return {
-    writing_prompts: parsed.writing_prompts,
-    character_ideas: parsed.character_ideas,
-    mood_palette: parsed.mood_palette,
+    writing_prompts: resolvedParsed.writing_prompts,
+    character_ideas: resolvedParsed.character_ideas,
+    mood_palette: resolvedParsed.mood_palette,
     book_recommendations,
     movie_recommendations,
     song_recommendations,

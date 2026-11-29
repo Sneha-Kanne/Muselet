@@ -107,7 +107,7 @@ export function OnboardingPage({ onNotify }: OnboardingPageProps) {
       const storagePath = `${user.id}/avatar-${Date.now()}.${safeExt}`;
 
       const { error: storageError } = await supabase.storage
-        .from('avatars')
+        .from('carousel-assets')
         .upload(storagePath, avatarFile, {
           upsert: true,
           contentType: avatarFile.type,
@@ -119,7 +119,7 @@ export function OnboardingPage({ onNotify }: OnboardingPageProps) {
       }
 
       const { data: publicUrlData } = supabase.storage
-        .from('avatars')
+        .from('carousel-assets')
         .getPublicUrl(storagePath);
 
       finalAvatarUrl = publicUrlData.publicUrl;

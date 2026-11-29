@@ -7,9 +7,9 @@
     "dev": "tsx server.ts",
     "build": "vite build && npm run build:api",
     "build:api": "esbuild server/app.ts --bundle --platform=node --format=esm --packages=external --outfile=api/index.js",
-    "start": "node server.ts",
+    "start": "tsx server.ts --prod",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
+    "clean": "node -e \"const fs=require('fs'); fs.rmSync('dist',{recursive:true,force:true}); fs.rmSync('server.js',{force:true})\"",
     "lint": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"

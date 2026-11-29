@@ -17,11 +17,15 @@ export const AnalyzeRequestSchema = z.object({
 });
 
 export const WritingAnalysisResponseSchema = z.object({
-  emotional_tone: z.string().trim().min(1),
-  primary_themes: z.array(z.string().trim().min(1)).min(1).max(8),
-  imagery: z.array(z.string().trim().min(1)).min(1).max(8),
-  memorable_lines: z.array(z.string().trim().min(1)).min(1).max(5),
-  constructive_feedback: z.string().trim().min(1),
+  emotional_tone: z.string().trim().min(1).catch('Reflective and quietly resonant'),
+  primary_themes: z.array(z.string().trim().min(1)).min(1).max(8).catch(['Memory', 'Time']),
+  imagery: z.array(z.string().trim().min(1)).min(1).max(8).catch(['Rain', 'Light']),
+  memorable_lines: z.array(z.string().trim().min(1)).max(5).catch([]),
+  constructive_feedback: z
+    .string()
+    .trim()
+    .min(1)
+    .catch('A gentle, evocative piece—consider deepening one image to anchor the emotion.'),
 });
 
 export const MoodCaptionsRequestSchema = z
@@ -79,9 +83,9 @@ const RawSongSchema = z.object({
 });
 
 export const MoodCaptionsResponseSchema = z.object({
-  mood: z.string().trim().min(1),
-  mood_tags: z.array(z.string().trim().min(1)).min(2).max(6),
-  songs: z.array(RawSongSchema).min(4).max(10),
+  mood: z.string().trim().min(1).catch('Quiet & Reflective'),
+  mood_tags: z.array(z.string().trim().min(1)).min(1).max(6).catch(['Reflective', 'Quiet']),
+  songs: z.array(RawSongSchema).min(1).max(10).catch([]),
   captions: z
     .object({
       short_minimalist: z.string().trim().min(1),
@@ -117,8 +121,18 @@ export async function analyzeWriting(
     .filter(Boolean)
     .join('\n');
 
-  const rawJson = await generateJSON<unknown>(prompt, { temperature: 0.4 });
-  return WritingAnalysisResponseSchema.parse(rawJson);
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const rawJson = await generateJSON<unknown>(prompt, { temperature: 0.4 });
+      return WritingAnalysisResponseSchema.parse(rawJson);
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError instanceof Error
+    ? lastError
+    : new Error('Unable to analyze this draft right now. Please try again.');
 }
 
 export async function generateMoodCaptions(params: {
@@ -170,27 +184,43 @@ CRITICAL:
 - Choose songs that genuinely match the mood and have high viral potential on TikTok/Reels.
 - The spotify_search_url must be properly URL-encoded.`;
 
-  const rawJson = await generateJSON<unknown>(moodPrompt, { temperature: 0.6 });
-  const parsed = MoodCaptionsResponseSchema.parse(rawJson);
-  const songs = await enrichSongRecommendations(parsed.songs);
+  let parsed: z.infer<typeof MoodCaptionsResponseSchema>;
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const rawJson = await generateJSON<unknown>(moodPrompt, { temperature: 0.6 });
+      parsed = MoodCaptionsResponseSchema.parse(rawJson);
+      break;
+    } catch (err) {
+      lastError = err;
+      if (attempt === 1) {
+        throw err instanceof Error
+          ? err
+          : new Error('Unable to generate mood recommendations right now. Please try again.');
+      }
+    }
+  }
+  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  const resolvedParsed = parsed!;
+  const songs = await enrichSongRecommendations(resolvedParsed.songs);
 
-  const fallbackTone = parsed.mood || params.tone || 'Quiet & Reflective';
-  const captions = parsed.captions ?? {
+  const fallbackTone = resolvedParsed.mood || params.tone || 'Quiet & Reflective';
+  const captions = resolvedParsed.captions ?? {
     short_minimalist: `Held in a ${fallbackTone.toLowerCase()} stillness.`,
     reflective_long: `Written inside a ${fallbackTone.toLowerCase()} hour—words meant to be read slowly, with a quiet soundtrack nearby.`,
     aesthetic_abstract: `Ink on paper,\nquiet weather outside the glass.`,
   };
   const hashtags =
-    parsed.hashtags && parsed.hashtags.length > 0
-      ? parsed.hashtags
+    resolvedParsed.hashtags && resolvedParsed.hashtags.length > 0
+      ? resolvedParsed.hashtags
       : ['#muselet', '#literary', '#poetrycommunity', '#amwriting', '#slowreading'];
 
   return {
-    mood: parsed.mood,
-    mood_tags: parsed.mood_tags.slice(0, 4),
+    mood: resolvedParsed.mood,
+    mood_tags: resolvedParsed.mood_tags.slice(0, 4),
     captions,
     hashtags,
-    recommended_track: parsed.recommended_track,
+    recommended_track: resolvedParsed.recommended_track,
     songs,
   };
 }
