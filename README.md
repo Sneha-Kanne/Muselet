@@ -180,7 +180,7 @@ Displays engagement information associated with published works.
 The analytics dashboard includes:
 
 - Total page views.
-- Unique identified readers.
+- Unique signed-in readers (distinct profile IDs; anonymous views count toward total views, not this metric).
 - Total reader highlights.
 - Quote-card sharing activity.
 - Published work view counts.
@@ -305,7 +305,7 @@ Muselet/
 
 ### Prerequisites
 
-- Node.js (22.12 or later recommended)
+- Node.js 20.19–20.x or 22.12+ for Vite development/build. To run the locked Vitest/jsdom test suite, use Node.js 22.13–22.x, 24.x, or 26+.
 - npm
 - A Supabase project
 - A Google Gemini API key
@@ -335,15 +335,13 @@ Create a `.env` file in the project root and configure the following variables:
 ```env
 GEMINI_API_KEY=your_gemini_api_key
 
-APP_URL=your_application_url
-
 VITE_SUPABASE_URL=https://your-project-id.supabase.co
 VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
 The server also accepts an optional `PORT` environment variable. If it is not set, the server listens on port `3000`.
 
-These variables correspond to the entries in the repository's `.env.example` file.
+These variables correspond to entries in the repository's `.env.example` file. That file also describes `APP_URL` as an application URL, but the current application source does not read it; setting it has no effect.
 
 The `.env.example` file also contains optional variables:
 
@@ -361,7 +359,7 @@ SPOTIFY_CLIENT_SECRET=
 | Variable | Description |
 |---|---|
 | `GEMINI_API_KEY` | API key used for Google Gemini requests. |
-| `APP_URL` | Application URL. |
+| `APP_URL` | Listed in `.env.example`, but not referenced by current application code. |
 | `VITE_SUPABASE_URL` | Supabase project URL. |
 | `VITE_SUPABASE_ANON_KEY` | Supabase client key. |
 | `PORT` | Optional HTTP port for the Express server. Defaults to `3000`. |
