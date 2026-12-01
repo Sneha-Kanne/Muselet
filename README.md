@@ -346,11 +346,13 @@ These variables correspond to entries in the repository's `.env.example` file. T
 The `.env.example` file also contains optional variables:
 
 ```env
+SUPABASE_URL=
 SUPABASE_SERVICE_ROLE_KEY=
 SPOTIFY_CLIENT_ID=
 SPOTIFY_CLIENT_SECRET=
 ```
 
+- `SUPABASE_URL` is an optional server alias for `VITE_SUPABASE_URL`; the server page-view recorder accepts either name.
 - `SUPABASE_SERVICE_ROLE_KEY` is used for server-side page-view recording. The server falls back to the Supabase anonymous key when it is not supplied.
 - `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` are present in `.env.example` but are not referenced by the current application code.
 
@@ -363,6 +365,7 @@ SPOTIFY_CLIENT_SECRET=
 | `VITE_SUPABASE_URL` | Supabase project URL. |
 | `VITE_SUPABASE_ANON_KEY` | Supabase client key. |
 | `PORT` | Optional HTTP port for the Express server. Defaults to `3000`. |
+| `SUPABASE_URL` | Optional server alias for `VITE_SUPABASE_URL` in page-view recording. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Optional server-side key for page-view recording. |
 | `SPOTIFY_CLIENT_ID` | Optional placeholder present in `.env.example`; not used by current code. |
 | `SPOTIFY_CLIENT_SECRET` | Optional placeholder present in `.env.example`; not used by current code. |
